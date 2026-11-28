@@ -1,0 +1,328 @@
+// FixFinder AI - schema
+// Phase 0/1: devices, part price references, local shops, service centres,
+// repair requests and shop quotes. Drives the 3-way comparison screen.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- catalogue
+
+enum DeviceCategory {
+  PHONE
+  LAPTOP
+  TABLET
+  WATCH
+  EARBUDS
+  OTHER
+}
+
+model Brand {
+  id             String          @id @default(cuid())
+  name           String          @unique
+  slug           String          @unique
+  /// how the brand calls its own centres, used in the maps lookup
+  centreLabel    String          @default("Service Centre")
+  devices        Device[]
+  serviceCenters ServiceCenter[]
+}
+
+model Device {
+  id          String         @id @default(cuid())
+  brand       Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brandId     String
+  name        String
+  modelNumber String?
+  slug        String         @unique
+  category    DeviceCategory
+  releaseYear Int?
+  // rough second-hand value today, used by the "is it worth repairing?" rule
+  resaleValue Int?
+
+  priceRefs      PartPriceRef[]
+  officialPrices OfficialPrice[]
+  requests       RepairRequest[]
+
+  @@unique([brandId, name])
+  @@index([category])
+  @@index([name])
+}
+
+enum RepairRisk {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model PartType {
+  id           String         @id @default(cuid())
+  name         String         @unique
+  slug         String         @unique
+  description  String
+  category     DeviceCategory
+  // true when a local shop can safely do it (screen, battery, port...)
+  diyFriendly  Boolean        @default(false)
+  // part is serial-paired to the mainboard (Face ID, Touch ID, fingerprint)
+  boardPaired  Boolean        @default(false)
+  risk         RepairRisk     @default(LOW)
+  sortOrder    Int            @default(100)
+  /// key for the built-in SVG illustration of this part
+  illustration String         @default("generic")
+  /// real product photo, once one is available
+  imageUrl     String?
+  /// where this part sits on the device diagram
+  hotspot      String?
+  /// plain-language symptoms so a customer can recognise their own problem
+  symptoms     String[]
+  /// what the repair actually involves, written for a non-technical reader
+  explainer    String         @default("")
+
+  priceRefs      PartPriceRef[]
+  officialPrices OfficialPrice[]
+  labourRates    LabourRate[]
+  requests       RepairRequest[]
+
+  @@index([category])
+}
+
+enum PartGrade {
+  ORIGINAL
+  OEM
+  COMPATIBLE
+  REFURBISHED
+  USED
+}
+
+/// Indicative online price RANGE for a part - not live stock.
+/// Deliberately a range + asOf date so it stays honest and maintainable.
+model PartPriceRef {
+  id         String    @id @default(cuid())
+  device     Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deviceId   String
+  partType   PartType  @relation(fields: [partTypeId], references: [id], onDelete: Cascade)
+  partTypeId String
+  grade      PartGrade
+  minPrice   Int
+  maxPrice   Int
+  sourceName String
+  sourceUrl  String?
+  /// true when the figure came from a published source, not a formula
+  verified   Boolean   @default(false)
+  asOf       DateTime  @default(now())
+
+  @@unique([deviceId, partTypeId, grade])
+  @@index([deviceId])
+}
+
+/// Typical fitting charge a local technician adds on top of the part.
+model LabourRate {
+  id         String         @id @default(cuid())
+  partType   PartType       @relation(fields: [partTypeId], references: [id], onDelete: Cascade)
+  partTypeId String
+  category   DeviceCategory
+  minPrice   Int
+  maxPrice   Int
+
+  @@unique([partTypeId, category])
+}
+
+/// Published brand repair price (column C of the comparison).
+model OfficialPrice {
+  id             String   @id @default(cuid())
+  device         Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deviceId       String
+  partType       PartType @relation(fields: [partTypeId], references: [id], onDelete: Cascade)
+  partTypeId     String
+  price          Int
+  turnaroundDays Int      @default(3)
+  sourceName     String?
+  sourceUrl      String?
+  /// true when the figure came from the brand's published price list
+  verified       Boolean  @default(false)
+  asOf           DateTime @default(now())
+
+  @@unique([deviceId, partTypeId])
+}
+
+// ------------------------------------------------------------------- places
+
+/// Seeded pincode centroids: gives real distances with no maps API.
+model Pincode {
+  code  String @id
+  /// locality name, so the search box can match "Karol Bagh" not just 110005
+  area  String @default("")
+  city  String
+  state String
+  lat   Float
+  lng   Float
+
+  @@index([city])
+}
+
+model Shop {
+  id              String   @id @default(cuid())
+  name            String
+  ownerName       String?
+  phone           String
+  address         String
+  city            String
+  pincode         String
+  lat             Float
+  lng             Float
+  verified        Boolean  @default(false)
+  /// true until a real person confirms this shop exists
+  isSample        Boolean  @default(true)
+  isActive        Boolean  @default(true)
+  rating          Float    @default(0)
+  ratingCount     Int      @default(0)
+  // part type slugs this shop handles
+  specialties     String[]
+  // how far the shop is willing to serve, km
+  serviceRadiusKm Int      @default(10)
+  createdAt       DateTime @default(now())
+
+  quotes  Quote[]
+  ratings Rating[]
+
+  @@index([city])
+  @@index([pincode])
+}
+
+model ServiceCenter {
+  id         String  @id @default(cuid())
+  brand      Brand   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  brandId    String
+  name       String
+  address    String
+  city       String
+  pincode    String
+  lat        Float
+  lng        Float
+  phone      String?
+  authorized Boolean @default(true)
+
+  @@index([city])
+  @@index([brandId])
+}
+
+// ----------------------------------------------------------------- requests
+
+enum Urgency {
+  SAME_DAY
+  FEW_DAYS
+  FLEXIBLE
+}
+
+enum RequestStatus {
+  OPEN
+  QUOTED
+  ACCEPTED
+  CLOSED
+  CANCELLED
+}
+
+model RepairRequest {
+  id           String        @id @default(cuid())
+  publicId     String        @unique
+  device       Device        @relation(fields: [deviceId], references: [id])
+  deviceId     String
+  partType     PartType      @relation(fields: [partTypeId], references: [id])
+  partTypeId   String
+  description  String?
+  photoUrl     String?
+  customerName String
+  phone        String
+  city         String
+  pincode      String
+  inWarranty   Boolean       @default(false)
+  urgency      Urgency       @default(FEW_DAYS)
+  status       RequestStatus @default(OPEN)
+  createdAt    DateTime      @default(now())
+
+  quotes  Quote[]
+  ratings Rating[]
+
+  @@index([city, status])
+}
+
+enum QuoteStatus {
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+model Quote {
+  id              String        @id @default(cuid())
+  request         RepairRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestId       String
+  shop            Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopId          String
+  partPrice       Int
+  labourPrice     Int
+  totalPrice      Int
+  partGrade       PartGrade     @default(COMPATIBLE)
+  warrantyMonths  Int           @default(3)
+  turnaroundHours Int           @default(24)
+  note            String?
+  status          QuoteStatus   @default(SENT)
+  createdAt       DateTime      @default(now())
+
+  @@unique([requestId, shopId])
+  @@index([requestId])
+}
+
+model Rating {
+  id        String        @id @default(cuid())
+  shop      Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  shopId    String
+  request   RepairRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestId String
+  stars     Int
+  comment   String?
+  createdAt DateTime      @default(now())
+
+  @@unique([requestId, shopId])
+}
+
+// --------------------------------------------------------------- ai bridge
+
+enum DetectionStatus {
+  CONFIRMED
+  AUTO
+  LOW_CONFIDENCE
+  FAILED
+}
+
+/// One row per Claude Bridge call. Keeps the detection auditable so accuracy
+/// can be measured against what the customer actually confirmed.
+model AiDetection {
+  id               String          @id @default(cuid())
+  /// sha256 of the uploaded image - also the dedupe key
+  imageHash        String
+  photoUrl         String?
+  userText         String?
+  /// what the bridge proposed
+  deviceSlug       String?
+  deviceLabel      String?
+  partSlug         String?
+  deviceConfidence Float           @default(0)
+  partConfidence   Float           @default(0)
+  /// what the customer actually chose
+  confirmedDevice  String?
+  confirmedPart    String?
+  status           DetectionStatus @default(LOW_CONFIDENCE)
+  model            String?
+  inputTokens      Int             @default(0)
+  outputTokens     Int             @default(0)
+  rawJson          Json?
+  createdAt        DateTime        @default(now())
+
+  @@index([imageHash])
+  @@index([createdAt])
+}

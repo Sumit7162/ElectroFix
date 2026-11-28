@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FixFinder AI — System Architecture</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --surface:#fff; --fg:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --indigo:#4f46e5; --emerald:#059669; --sky:#0284c7; --violet:#7c3aed;
+    --amber:#d97706; --rose:#e11d48;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0b1120;--surface:#111a2e;--fg:#e8eefc;--muted:#94a3b8;--line:#1e2b45;
+      --indigo:#818cf8;--emerald:#34d399;--sky:#38bdf8;--violet:#a78bfa;--amber:#fbbf24;--rose:#fb7185;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+  h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  h3{font-size:14px;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0}
+  section{margin-top:40px}
+  .shead{display:flex;align-items:baseline;gap:10px;margin-bottom:16px;
+    padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .num{font:700 11px/1 ui-monospace,monospace;color:var(--indigo);
+    border:1px solid var(--indigo);border-radius:5px;padding:4px 6px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .grid{display:grid;gap:12px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  /* layer diagram */
+  .layer{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin-bottom:10px;position:relative}
+  .layer .tag{position:absolute;top:-9px;left:14px;background:var(--bg);
+    padding:0 7px;font:700 10px/1 ui-monospace,monospace;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted)}
+  .boxes{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .box{border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;
+    background:var(--bg)}
+  .box b{display:block;font-size:12.5px}
+  .box span{color:var(--muted);font-size:11px}
+  .arrow{text-align:center;color:var(--muted);font-size:16px;line-height:1;margin:-2px 0 8px}
+  .acc-i{border-left:3px solid var(--indigo)} .acc-e{border-left:3px solid var(--emerald)}
+  .acc-s{border-left:3px solid var(--sky)}   .acc-v{border-left:3px solid var(--violet)}
+  .acc-a{border-left:3px solid var(--amber)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--muted);padding:0 10px 8px 0;border-bottom:1px solid var(--line);font-weight:600}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;
+    white-space:nowrap}
+  .done{background:color-mix(in srgb,var(--emerald) 18%,transparent);color:var(--emerald)}
+  .next{background:color-mix(in srgb,var(--indigo) 18%,transparent);color:var(--indigo)}
+  .todo{background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+  .flow{display:grid;gap:0}
+  .step{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:10px 0;
+    border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .sn{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+    background:var(--bg);border:1px solid var(--line);font:700 11px/1 ui-monospace,monospace}
+  .code{background:var(--bg);border:1px solid var(--line);border-radius:9px;
+    padding:12px 14px;overflow-x:auto;white-space:pre;font-family:ui-monospace,monospace;
+    font-size:12px;color:var(--fg);line-height:1.55}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .kv{display:flex;gap:7px;font-size:12px;padding:3px 0}
+  .kv b{color:var(--muted);font-weight:600;min-width:74px}
+  @media(max-width:720px){.wrap{padding:24px 16px 60px}h1{font-size:23px}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>FixFinder AI — System Architecture</h1>
+  <p class="sub">One picture. Every part. Every price. The right technician.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+    <span class="pill done">Phase 0 + 1 complete</span>
+    <span class="pill done">Phase 2 complete</span>
+    <span class="pill todo">4 phases remaining</span>
+  </div>
+</header>
+
+<section>
+  <div class="shead"><span class="num">01</span><h2>System layers</h2></div>
+
+  <div class="layer acc-i">
+    <span class="tag">Clients</span>
+    <div class="boxes">
+      <div class="box"><b>Customer web</b><span>Next.js pages · / · /compare · /request</span></div>
+      <div class="box"><b>Shop web</b><span>/shop dashboard</span></div>
+      <div class="box"><b>WhatsApp</b><span>Phase 3 — shops reply in plain text</span></div>
+      <div class="box"><b>Android</b><span>Phase 6 — Expo, same API</span></div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="layer acc-e">
+    <span class="tag">Application — Next.js 15 App Router</span>
+    <div class="boxes">
+      <div class="box"><b>Server Components</b><span>render + read DB directly</span></div>
+      <div class="box"><b>Server Actions</b><span>createRequest · submitQuote · acceptQuote</span></div>
+      <div class="box"><b>Zod schemas</b><span>every input validated at the edge</span></div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="layer acc-a">
+    <span class="tag">Decision layer — pure TypeScript, no AI</span>
+    <div class="boxes">
+      <div class="box"><b>buildComparison()</b><span>assembles the 3 routes</span></div>
+      <div class="box"><b>recommend()</b><span>warranty · age · board-paired · risk · urgency</span></div>
+      <div class="box"><b>haversine geo</b><span>distance from pincode centroids</span></div>
+    </div>
+    <p class="note"><b>This layer owns every decision.</b> It is deterministic, free to run, instantly
+    auditable, and works with the AI switched off. Claude never overrides it.</p>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="layer acc-v">
+    <span class="tag">Claude Bridge — unstructured in, structured out</span>
+    <div class="boxes">
+      <div class="box"><b>analyzePhoto</b><span>photo + text → device candidates + part, one vision call</span></div>
+      <div class="box"><b>parseQuote</b><span>WhatsApp text → quote fields</span></div>
+      <div class="box"><b>ingestCatalog</b><span>messy CSV → canonical rows</span></div>
+      <div class="box"><b>explain</b><span>verdict → Hindi / English</span></div>
+    </div>
+    <p class="note">Every bridge: <span class="mono">input → Claude → JSON → Zod → confidence gate → DB</span>.
+    Below threshold the human decides. If the API key is missing the app falls back to the manual picker.</p>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="layer acc-s">
+    <span class="tag">Data — PostgreSQL 18 via Prisma 7</span>
+    <div class="boxes">
+      <div class="box"><b>Catalogue</b><span>Brand · Device · PartType</span></div>
+      <div class="box"><b>Prices</b><span>PartPriceRef · OfficialPrice · LabourRate</span></div>
+      <div class="box"><b>Places</b><span>Pincode · Shop · ServiceCenter</span></div>
+      <div class="box"><b>Marketplace</b><span>RepairRequest · Quote · Rating</span></div>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="shead"><span class="num">02</span><h2>Customer flow — the 8 steps from the idea document</h2></div>
+  <div class="card flow">
+    <div class="step"><span class="sn">1</span><div><b>Upload a photograph</b> — stored, hashed, deduplicated. <span class="pill next">Phase 2</span></div></div>
+    <div class="step"><span class="sn">2</span><div><b>Identify the device</b> — Claude proposes brand + model candidates; <b>the customer confirms</b>. A cracked phone rarely shows its model number, so the AI never decides alone. <span class="pill next">Phase 2</span></div></div>
+    <div class="step"><span class="sn">3</span><div><b>Identify the damaged part</b> — photo + the customer's own words → one part, with alternatives listed. <span class="pill next">Phase 2</span></div></div>
+    <div class="step"><span class="sn">4</span><div><b>Find the replacement part</b> — price range per grade: Original / OEM / Compatible / Refurbished / Used. <span class="pill done">Done</span></div></div>
+    <div class="step"><span class="sn">5</span><div><b>Online and local shops</b> — verified shops within 30 km that handle this exact part, plus brand service centres. <span class="pill done">Done</span></div></div>
+    <div class="step"><span class="sn">6</span><div><b>Compare price and quality</b> — the 3-way screen: buy online / nearby shop / service centre. <span class="pill done">Done</span></div></div>
+    <div class="step"><span class="sn">7</span><div><b>Repair budget</b> — part + labour + turnaround + warranty for each route. <span class="pill done">Done</span></div></div>
+    <div class="step"><span class="sn">8</span><div><b>Find a technician</b> — one request fans out to every matching shop; they quote, the customer compares and accepts. <span class="pill done">Done</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="num">03</span><h2>The three routes — what the decision layer compares</h2></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="card acc-v">
+      <h3 style="color:var(--violet)">A · Buy the part online</h3>
+      <div class="kv"><b>Source</b><span>PartPriceRef — range + asOf date</span></div>
+      <div class="kv"><b>Total</b><span>part + technician fitting charge</span></div>
+      <div class="kv"><b>Revenue</b><span>affiliate commission</span></div>
+      <div class="kv"><b>Needs shops?</b><span>No — works on day one</span></div>
+    </div>
+    <div class="card acc-e">
+      <h3 style="color:var(--emerald)">B · Nearby shop</h3>
+      <div class="kv"><b>Source</b><span>estimate first, then real quotes</span></div>
+      <div class="kv"><b>Total</b><span>all-in, shop sets it</span></div>
+      <div class="kv"><b>Revenue</b><span>lead credits / subscription</span></div>
+      <div class="kv"><b>Needs shops?</b><span>Yes — grows with supply</span></div>
+    </div>
+    <div class="card acc-s">
+      <h3 style="color:var(--sky)">C · Brand service centre</h3>
+      <div class="kv"><b>Source</b><span>OfficialPrice — published</span></div>
+      <div class="kv"><b>Total</b><span>fixed, original parts only</span></div>
+      <div class="kv"><b>Revenue</b><span>none — deliberately</span></div>
+      <div class="kv"><b>Needs shops?</b><span>No — works on day one</span></div>
+    </div>
+  </div>
+  <p class="note"><b>Why A and C matter strategically:</b> two of the three columns work with zero shops
+  signed up. The site is useful from day one and improves as supply arrives — that is what removes the
+  usual marketplace cold-start problem. And column C earns nothing on purpose: showing the expensive
+  honest option is what makes the recommendation believable.</p>
+</section>
+
+<section>
+  <div class="shead"><span class="num">04</span><h2>Recommendation rules — evaluated in this order</h2></div>
+  <div class="card">
+    <table>
+      <tr><th>#</th><th>Condition</th><th>Verdict</th></tr>
+      <tr><td class="mono">1</td><td>Device still under brand warranty</td><td><b>Service centre</b> — a third-party repair voids it</td></tr>
+      <tr><td class="mono">2</td><td>Part is paired to the mainboard, or risk = HIGH<br><span class="note">Face ID · fingerprint · motherboard · water damage</span></td><td><b>Service centre</b> — most local shops cannot re-pair it; a failed attempt is unrecoverable</td></tr>
+      <tr><td class="mono">3</td><td>A matching shop exists nearby</td><td><b>Nearby shop</b> — states the rupee saving vs the centre, and same-day if urgent</td></tr>
+      <tr><td class="mono">4</td><td>No shop, but the part is DIY-friendly</td><td><b>Buy online</b></td></tr>
+      <tr><td class="mono">5</td><td>Fallback</td><td>Service centre if priced, else online</td></tr>
+    </table>
+    <p class="note"><b>Always attached, whatever the verdict:</b> device age vs warranty · board-paired warning ·
+    high-risk warning · Apple True Tone and "Unknown Part" battery warnings ·
+    "repair costs more than 60% of resale value — consider replacing".</p>
+  </div>
+  <p class="note">A bug caught during Phase 1 testing: iPhone 14 Face ID recommended a local shop, because
+  rule 2 only fired when a centre <i>price</i> existed and Face ID has no published price. Rule 2 now fires on
+  centre <i>presence</i>. Fixed and verified.</p>
+</section>
+<section>
+  <div class="shead"><span class="num">05</span><h2>The Claude Bridge — contract</h2></div>
+  <div class="card">
+    <div class="code">messy input  →  Claude  →  JSON  →  Zod validate  →  confidence gate  →  database
+                                                        │
+                                            below threshold → ask the human
+
+bridge/
+  client.ts        one Anthropic client, retry, spend logging
+  schemas.ts       Zod schemas — the contract, shared by prompt and DB
+  analyze.ts          photo + text  → { device candidates[], partSlug, confidences }
+  actions.ts          upload → sha256 → dedupe → analyze
+  backends/local.ts   the Claude Code CLI on this machine   (no API key)
+  backends/api.ts     the Anthropic API with a key          (production)
+
+  BRIDGE_BACKEND = local | api | off      one line in .env
+  parseQuote.ts       whatsapp text → { partPrice, labourPrice, grade, ... }
+  explain.ts          verdict       → reason in the customer's language</div>
+    <table style="margin-top:16px">
+      <tr><th>Guardrail</th><th>Why</th></tr>
+      <tr><td><b>Claude never outputs a price</b></td><td>Prices come only from the database. An invented price is the one error that costs a customer real money.</td></tr>
+      <tr><td><b>Claude never picks the route</b></td><td>The rule engine decides. The bridge only fills in the form and writes the explanation.</td></tr>
+      <tr><td><b>Confidence gate + human confirm</b></td><td>A photo of a cracked phone is weak evidence of a model number.</td></tr>
+      <tr><td><b>Falls back to the manual picker</b></td><td>No key, API down, or low confidence — the Phase 1 flow still works. The site never breaks.</td></tr>
+      <tr><td><b>Image-hash dedupe + prompt caching</b></td><td>Keeps the bill flat as traffic grows. Measured: 13.6&nbsp;s on a new photo, 0.4&nbsp;s on a repeat.</td></tr>
+      <tr><td><b>Swappable backend</b></td><td>Detection runs today through the Claude Code session on this machine, with no API key. One line in <span class="mono">.env</span> moves it to the paid API before launch &mdash; a subscription is not licensed to serve real customers.</td></tr>
+      <tr><td><b>Every detection stored</b></td><td>An audit row per call — accuracy can be measured, not guessed.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="num">06</span><h2>Phase division</h2></div>
+  <div class="card">
+    <table>
+      <tr><th>Phase</th><th>Scope</th><th>Bridge</th><th>Needs</th><th>Status</th></tr>
+      <tr><td><b>0</b></td><td>Schema, migrations, seed data</td><td>—</td><td>—</td><td><span class="pill done">Done</span></td></tr>
+      <tr><td><b>1</b></td><td>Device picker, 3-way comparison, recommendation engine, quote request, shop dashboard</td><td>—</td><td>—</td><td><span class="pill done">Done</span></td></tr>
+      <tr><td><b>2</b></td><td>Photo upload → device + damaged part detected → customer confirms. Hash dedupe, audit trail, swappable backend.</td><td>1 · 2</td><td>nothing — runs on the local Claude Code session</td><td><span class="pill done">Done</span></td></tr>
+      <tr><td><b>3</b></td><td>WhatsApp to shops, free-text → structured quote, lead-credit wallet, affiliate links</td><td>3</td><td>WhatsApp / Twilio, affiliate account</td><td><span class="pill todo">Next</span></td></tr>
+      <tr><td><b>4</b></td><td>Login, shop verification, ratings, admin panel for price data</td><td>—</td><td>nothing</td><td><span class="pill todo">Planned</span></td></tr>
+      <tr><td><b>5</b></td><td>Bulk catalogue ingest — messy supplier lists → canonical rows</td><td>4</td><td>real supplier price lists</td><td><span class="pill todo">Planned</span></td></tr>
+      <tr><td><b>6</b></td><td>Android app on the same API, camera-first</td><td>1 · 2</td><td>Phases 2–4 first</td><td><span class="pill todo">Planned</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="num">07</span><h2>Built so far</h2></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card"><h3>Stack</h3>
+      <div class="kv"><b>Framework</b><span>Next.js 15</span></div>
+      <div class="kv"><b>Language</b><span>TypeScript</span></div>
+      <div class="kv"><b>Styling</b><span>Tailwind 4</span></div>
+      <div class="kv"><b>Database</b><span>PostgreSQL 18</span></div>
+      <div class="kv"><b>ORM</b><span>Prisma 7</span></div>
+      <div class="kv"><b>Validation</b><span>Zod</span></div>
+    </div>
+    <div class="card"><h3>Seeded data</h3>
+      <div class="kv"><b>Devices</b><span>22</span></div>
+      <div class="kv"><b>Part types</b><span>20</span></div>
+      <div class="kv"><b>Price refs</b><span>520</span></div>
+      <div class="kv"><b>Centre prices</b><span>120</span></div>
+      <div class="kv"><b>Shops</b><span>12</span></div>
+      <div class="kv"><b>Centres</b><span>14</span></div>
+    </div>
+    <div class="card"><h3>Screens live</h3>
+      <div class="kv"><b>/</b><span>device + problem picker</span></div>
+      <div class="kv"><b>/compare</b><span>3-way comparison</span></div>
+      <div class="kv"><b>/request/new</b><span>send to nearby shops</span></div>
+      <div class="kv"><b>/request/[id]</b><span>compare quotes, accept</span></div>
+      <div class="kv"><b>/shop</b><span>shop queue + quote form</span></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px"><b>Demo data warning.</b> Every price, shop, phone number and
+  service-centre address currently in the database is a generated sample value, not a real business.
+  All of it must be replaced with verified local data before any real customer sees it.</p>
+</section>
+
+<footer style="margin-top:48px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12px">
+  FixFinder AI — architecture reference · generated from the live codebase at
+  <span class="mono">C:\Users\sharm\Desktop\FixFinder-AI</span>
+</footer>
+</div></body></html>

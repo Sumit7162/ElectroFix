@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* FixFinder AI — light, pink + yellow */
+:root {
+  --background: #fdfafc;
+  --surface: #ffffff;
+  --surface-2: #faf4f8;
+  --foreground: #1c1220;
+  --muted: #6b5c76;
+  --line: #ecdfee;
+
+  /* readable on white, and strong enough to use as a solid fill */
+  --pink: #db2777;
+  --pink-soft: #9d174d;
+  --yellow: #a16207;
+  --yellow-soft: #854d0e;
+  --cyan: #0891b2;
+  --violet: #7c3aed;
+
+  /* chart series — validated for colour-vision deficiency, light surface */
+  --series-a: #7c3aed;
+  --series-b: #a16207;
+  --series-c: #0891b2;
+
+  /* bright versions, fills and gradients only — never text */
+  --pink-vivid: #ff4d8d;
+  --yellow-vivid: #ffd93d;
+}
+
+html { color-scheme: light; }
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-pink: var(--pink);
+  --color-pinksoft: var(--pink-soft);
+  --color-yellow: var(--yellow);
+  --color-yellowsoft: var(--yellow-soft);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background:
+    radial-gradient(1000px 560px at 10% -12%, rgba(255, 77, 141, .13), transparent 62%),
+    radial-gradient(860px 480px at 94% -4%, rgba(255, 217, 61, .20), transparent 58%),
+    var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(28, 18, 32, .04), 0 8px 24px -16px rgba(28, 18, 32, .18);
+}
+
+.field {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--foreground);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  width: 100%;
+  font-size: 0.925rem;
+}
+.field::placeholder { color: var(--muted); }
+.field:focus, .field:focus-within {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, .16);
+}
+
+.grad {
+  background: linear-gradient(95deg, var(--pink) 0%, #f0820f 60%, #c98a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn {
+  background: linear-gradient(95deg, var(--pink-vivid), #ff7a3d 58%, var(--yellow-vivid));
+  color: #2a0d1a;
+  font-weight: 700;
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 10px -3px rgba(255, 77, 141, .5);
+  transition: filter .15s ease, transform .15s ease;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.05) saturate(1.05); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+
+.btn-ghost {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--foreground);
+  border-radius: 0.8rem;
+  font-weight: 600;
+}
+.btn-ghost:hover { border-color: var(--pink); }
+
+.tile {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 0.9rem;
+  transition: border-color .15s ease, background .15s ease;
+}
+.tile:hover { border-color: var(--pink-vivid); }
+.tile[data-on="true"] {
+  border-color: var(--pink);
+  background: rgba(255, 77, 141, .08);
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.chip-pink   { background: rgba(219, 39, 119, .12); color: var(--pink-soft); }
+.chip-yellow { background: rgba(161, 98, 7, .14);  color: var(--yellow-soft); }
+.chip-cyan   { background: rgba(8, 145, 178, .13); color: #0e7490; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--surface-2); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--pink-vivid); }
