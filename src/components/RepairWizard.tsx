@@ -1,11 +1,11 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Combobox, { type ComboOption } from './Combobox'
 import PartIcon from './PartIcon'
 import DeviceDiagram from './DeviceDiagram'
-import { searchAllDevices, type DeviceRow } from '@/lib/catalogue'
+import { listBrands, searchDevices, type DeviceRow } from '@/lib/catalogue'
 import { lookupPincode, locateFromCoords } from '@/lib/locations'
 
 export type WPart = {
@@ -13,53 +13,93 @@ export type WPart = {
   illustration: string; hotspot: string | null
   symptoms: string[]; explainer: string
 }
+export type WPin = { code: string; area: string; city: string; state: string }
 
-const STEPS = ['Device', 'Problem', 'Location', 'Timing'] as const
+const STEPS = ['Device type', 'Brand', 'Model', 'Problem', 'Location', 'Timing'] as const
 
 export default function RepairWizard({
-  parts, deviceCount, brandCount,
-}: { parts: WPart[]; deviceCount: number; brandCount: number }) {
+  parts, pincodes, deviceCount, brandCount,
+}: { parts: WPart[]; pincodes: WPin[]; deviceCount: number; brandCount: number }) {
   const router = useRouter()
   const [step, setStep] = useState(0)
-
-  const [device, setDevice] = useState<DeviceRow | null>(null)
-  const [found, setFound] = useState<DeviceRow[]>([])
-  const [searching, setSearching] = useState(false)
-
+  const [category, setCategory] = useState('')
+  const [brand, setBrand] = useState('')
+  const [deviceSlug, setDeviceSlug] = useState('')
+  const [deviceLabel, setDeviceLabel] = useState('')
   const [partSlug, setPartSlug] = useState('')
   const [urgency, setUrgency] = useState('FEW_DAYS')
   const [warranty, setWarranty] = useState(false)
 
+  const [brandRows, setBrandRows] = useState<{ name: string; count: number }[]>([])
+  const [modelRows, setModelRows] = useState<DeviceRow[]>([])
+  const [modelLoading, setModelLoading] = useState(false)
+
+  const [pin, setPin] = useState('')
+  const [extraPins, setExtraPins] = useState<WPin[]>([])
+  const [newPin, setNewPin] = useState('')
+  const [pinError, setPinError] = useState('')
+  const [looking, startLookup] = useTransition()
   const [gps, setGps] = useState<{ lat: number; lng: number; label: string } | null>(null)
   const [gpsBusy, setGpsBusy] = useState(false)
   const [gpsError, setGpsError] = useState('')
-  const [pin, setPin] = useState('')
-  const [pinLabel, setPinLabel] = useState('')
-  const [newPin, setNewPin] = useState('')
-  const [pinBusy, setPinBusy] = useState(false)
-  const [pinError, setPinError] = useState('')
 
-  const category = device?.category ?? 'PHONE'
-  const partList = useMemo(
-    () => parts.filter((p) => p.category === category),
-    [parts, category],
+  useEffect(() => {
+    if (!category) return
+    let live = true
+    listBrands(category as 'PHONE' | 'LAPTOP').then((r) => live && setBrandRows(r))
+    return () => { live = false }
+  }, [category])
+
+  const brands = useMemo<ComboOption[]>(
+    () => brandRows.map((b) => ({ value: b.name, label: b.name, hint: `${b.count} models` })),
+    [brandRows],
   )
-  const part = partList.find((p) => p.slug === partSlug) ?? null
 
-  const runSearch = useCallback((q: string) => {
-    if (q.trim().length < 2) return setFound([])
-    setSearching(true)
-    searchAllDevices(q).then(setFound).finally(() => setSearching(false))
-  }, [])
+  const runModelSearch = useCallback((q: string) => {
+    if (!brand || !category) return
+    setModelLoading(true)
+    searchDevices(category as 'PHONE' | 'LAPTOP', brand, q)
+      .then(setModelRows)
+      .finally(() => setModelLoading(false))
+  }, [brand, category])
 
-  const deviceOptions = useMemo<ComboOption[]>(
-    () => found.map((d) => ({
-      value: d.slug,
-      label: `${d.brand} ${d.name}`,
-      hint: d.year ? String(d.year) : d.category === 'LAPTOP' ? 'laptop' : 'phone',
+  const models = useMemo<ComboOption[]>(
+    () => modelRows.map((d) => ({
+      value: d.slug, label: `${d.brand} ${d.name}`,
+      hint: d.year ? String(d.year) : undefined,
     })),
-    [found],
+    [modelRows],
   )
+
+  const partList = useMemo(() => parts.filter((p) => p.category === category), [parts, category])
+  const selectedPart = partList.find((p) => p.slug === partSlug) ?? null
+  const selectedDevice = modelRows.find((d) => d.slug === deviceSlug) ?? null
+
+  const allPins = useMemo(() => [...extraPins, ...pincodes], [extraPins, pincodes])
+  const pinOptions = useMemo<ComboOption[]>(
+    () => allPins.map((p) => ({
+      value: p.code, label: `${p.area}, ${p.city}`,
+      keywords: `${p.code} ${p.area} ${p.city}`, hint: p.code,
+    })),
+    [allPins],
+  )
+
+  function findPin() {
+    const code = newPin.replace(/\D/g, '')
+    if (code.length !== 6) return setPinError('Enter a 6-digit pincode.')
+    setPinError('')
+    startLookup(async () => {
+      const r = await lookupPincode(code)
+      if (!r.ok) return setPinError(r.message)
+      setExtraPins((prev) =>
+        prev.some((p) => p.code === r.code)
+          ? prev
+          : [{ code: r.code, area: r.area, city: r.city, state: '' }, ...prev],
+      )
+      setPin(r.code)
+      setNewPin('')
+    })
+  }
 
   function useMyLocation() {
     if (!('geolocation' in navigator)) return setGpsError('This browser cannot share a location.')
@@ -74,7 +114,14 @@ export default function RepairWizard({
           lat: r.lat, lng: r.lng,
           label: [r.area, r.city].filter(Boolean).join(', ') || 'Your location',
         })
-        if (r.code) setPin(r.code)
+        if (r.code) {
+          setPin(r.code)
+          setExtraPins((prev) =>
+            prev.some((p) => p.code === r.code)
+              ? prev
+              : [{ code: r.code, area: r.area, city: r.city, state: '' }, ...prev],
+          )
+        }
       },
       (err) => {
         setGpsBusy(false)
@@ -88,20 +135,10 @@ export default function RepairWizard({
     )
   }
 
-  async function findPin() {
-    const code = newPin.replace(/\D/g, '')
-    if (code.length !== 6) return setPinError('Enter a 6-digit pincode.')
-    setPinBusy(true)
-    setPinError('')
-    const r = await lookupPincode(code)
-    setPinBusy(false)
-    if (!r.ok) return setPinError(r.message)
-    setPin(r.code)
-    setPinLabel([r.area, r.city].filter(Boolean).join(', '))
-    setNewPin('')
-  }
-
-  const canNext = [Boolean(device), Boolean(partSlug), Boolean(gps) || Boolean(pin), true][step]
+  const canNext = [
+    Boolean(category), Boolean(brand), Boolean(deviceSlug),
+    Boolean(partSlug), Boolean(pin) || Boolean(gps), true,
+  ][step]
 
   function next() {
     if (step < STEPS.length - 1) return setStep(step + 1)
@@ -109,18 +146,24 @@ export default function RepairWizard({
     if (pin) q.set('pin', pin)
     if (gps) { q.set('lat', String(gps.lat)); q.set('lng', String(gps.lng)) }
     if (warranty) q.set('warranty', '1')
-    router.push(`/compare/${device!.slug}/${partSlug}?${q.toString()}`)
+    router.push(`/compare/${deviceSlug}/${partSlug}?${q.toString()}`)
+  }
+
+  function choose(setter: (v: string) => void, v: string, resets: (() => void)[] = []) {
+    setter(v)
+    resets.forEach((r) => r())
+    setTimeout(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 140)
   }
 
   return (
     <div className="card overflow-hidden">
-      <div className="border-b border-line px-5 pb-4 pt-4">
+      <div className="border-b border-line px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-            {STEPS[step]} · {step + 1} of {STEPS.length}
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Step {step + 1} of {STEPS.length} · {STEPS[step]}
           </p>
           {step > 0 && (
-            <button onClick={() => setStep(step - 1)} className="text-xs font-medium text-muted hover:text-pink">
+            <button onClick={() => setStep(step - 1)} className="text-xs text-muted hover:text-pink">
               &larr; Back
             </button>
           )}
@@ -138,58 +181,114 @@ export default function RepairWizard({
         </div>
       </div>
 
-      <div className="p-5 sm:p-7">
-        {/* --------------------------------------------------- 1. device */}
+      <div className="p-5 sm:p-6">
+        {/* ---------------------------------------------- 1. device type */}
         {step === 0 && (
           <>
-            <h2 className="text-xl font-bold tracking-tight">Which device broke?</h2>
-            <p className="mt-1.5 text-sm text-muted">
-              Phone or laptop — type any part of the name.
+            <h2 className="text-lg font-semibold">What kind of device is it?</h2>
+            <p className="mt-1 text-sm text-muted">We will ask one thing at a time.</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {[
+                { k: 'PHONE', t: 'Phone', d: 'Android or iPhone' },
+                { k: 'LAPTOP', t: 'Laptop', d: 'Windows laptop or MacBook' },
+              ].map((o) => (
+                <button
+                  key={o.k}
+                  data-on={category === o.k}
+                  onClick={() => choose(setCategory, o.k, [
+                    () => setBrand(''), () => setDeviceSlug(''), () => setPartSlug(''),
+                  ])}
+                  className="tile p-5 text-left"
+                >
+                  <DeviceDiagram category={o.k} className="mx-auto h-28 w-full text-muted" />
+                  <p className="mt-3 text-base font-semibold">{o.t}</p>
+                  <p className="text-xs text-muted">{o.d}</p>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* ----------------------------------------------------- 2. brand */}
+        {step === 1 && (
+          <>
+            <h2 className="text-lg font-semibold">Which brand?</h2>
+            <p className="mt-1 text-sm text-muted">
+              Start typing to find it quickly — {brandCount} brands,{' '}
+              {deviceCount.toLocaleString('en-IN')} models.
             </p>
             <div className="mt-5">
               <Combobox
-                options={deviceOptions}
-                value={device?.slug ?? ''}
-                onChange={(v) => {
-                  const d = found.find((x) => x.slug === v) ?? null
-                  setDevice(d)
-                  setPartSlug('')
-                  if (d) setTimeout(() => setStep(1), 140)
-                }}
-                selectedLabel={device ? `${device.brand} ${device.name}` : ''}
-                onQuery={runSearch}
-                loading={searching}
-                placeholder="e.g. redmi note 12, iphone 13, vivobook"
-                emptyText="Keep typing — we search every model"
+                options={brands}
+                value={brand}
+                onChange={(v) => { setBrand(v); setDeviceSlug(''); setModelRows([]) }}
+                placeholder="Type a brand — Samsung, Xiaomi, Apple…"
               />
             </div>
-            <p className="mt-4 text-xs text-muted">
-              {deviceCount.toLocaleString('en-IN')} models from {brandCount} brands. The model
-              number is in Settings &rsaquo; About, or printed on the SIM tray.
+            <div className="mt-4 flex flex-wrap gap-2">
+              {brands.slice(0, 12).map((b) => (
+                <button
+                  key={b.value}
+                  data-on={brand === b.value}
+                  onClick={() => choose(setBrand, b.value, [
+                    () => setDeviceSlug(''), () => setModelRows([]),
+                  ])}
+                  className="tile px-3.5 py-2 text-sm"
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* ----------------------------------------------------- 3. model */}
+        {step === 2 && (
+          <>
+            <h2 className="text-lg font-semibold">Which model?</h2>
+            <p className="mt-1 text-sm text-muted">
+              Type any part of the name — &ldquo;note 12&rdquo; finds Redmi Note 12 5G.
+            </p>
+            <div className="mt-5">
+              <Combobox
+                options={models}
+                value={deviceSlug}
+                onChange={(v) => {
+                  setDeviceSlug(v)
+                  setDeviceLabel(models.find((m) => m.value === v)?.label ?? '')
+                }}
+                selectedLabel={deviceLabel}
+                onQuery={runModelSearch}
+                loading={modelLoading}
+                placeholder={`Search ${brand} models…`}
+                emptyText="No model matches. Try fewer words."
+              />
+            </div>
+            <p className="mt-3 text-xs text-muted">
+              The model number is in Settings &rsaquo; About phone, or printed on the SIM tray.
             </p>
           </>
         )}
 
-        {/* -------------------------------------------------- 2. problem */}
-        {step === 1 && (
+        {/* --------------------------------------------------- 4. problem */}
+        {step === 3 && (
           <>
-            <h2 className="text-xl font-bold tracking-tight">What is wrong with it?</h2>
-            <p className="mt-1.5 text-sm text-muted">
-              Pick the closest match for your {device?.brand} {device?.name}.
+            <h2 className="text-lg font-semibold">What is damaged?</h2>
+            <p className="mt-1 text-sm text-muted">
+              Pick the closest one. The picture shows the part that gets replaced.
             </p>
-
             <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_250px]">
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 {partList.map((p) => (
                   <button
                     key={p.slug}
-                    onClick={() => setPartSlug(p.slug)}
                     data-on={partSlug === p.slug}
+                    onClick={() => setPartSlug(p.slug)}
                     className="tile flex items-start gap-3 p-3 text-left"
                   >
-                    <PartIcon kind={p.illustration} className="h-9 w-9 shrink-0 text-pink" />
+                    <PartIcon kind={p.illustration} className="h-10 w-10 shrink-0 text-pink" />
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{p.name}</span>
+                      <span className="block text-sm font-medium">{p.name}</span>
                       <span className="mt-0.5 block text-[11px] leading-snug text-muted">
                         {p.description}
                       </span>
@@ -198,22 +297,28 @@ export default function RepairWizard({
                 ))}
               </div>
 
-              <aside className="rounded-2xl border border-line bg-surface-2 p-4">
+              <aside className="rounded-xl border border-line bg-surface-2 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  On your device
+                </p>
                 <DeviceDiagram
                   category={category}
-                  hotspot={part?.hotspot}
-                  className="h-36 w-full text-muted"
+                  hotspot={selectedPart?.hotspot}
+                  className="mt-2 h-40 w-full text-muted"
                 />
-                {part ? (
+                {selectedPart ? (
                   <>
-                    <p className="mt-2 border-t border-line pt-3 text-sm font-bold">{part.name}</p>
-                    {part.symptoms.length > 0 && (
+                    <div className="mt-2 flex items-center gap-2.5 border-t border-line pt-3">
+                      <PartIcon kind={selectedPart.illustration} className="h-9 w-9 shrink-0 text-pink" />
+                      <p className="text-sm font-semibold">{selectedPart.name}</p>
+                    </div>
+                    {selectedPart.symptoms.length > 0 && (
                       <>
-                        <p className="mt-2.5 text-[10px] font-bold uppercase tracking-widest text-yellow">
-                          Sound familiar?
+                        <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-yellow">
+                          Does this sound like yours?
                         </p>
                         <ul className="mt-1.5 space-y-1">
-                          {part.symptoms.map((sym) => (
+                          {selectedPart.symptoms.map((sym) => (
                             <li key={sym} className="flex gap-1.5 text-[11px] leading-snug text-muted">
                               <span className="text-pink">&bull;</span>
                               <span>{sym}</span>
@@ -222,15 +327,15 @@ export default function RepairWizard({
                         </ul>
                       </>
                     )}
-                    {part.explainer && (
+                    {selectedPart.explainer && (
                       <p className="mt-3 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
-                        {part.explainer}
+                        {selectedPart.explainer}
                       </p>
                     )}
                   </>
                 ) : (
-                  <p className="mt-3 text-[11px] leading-relaxed text-muted">
-                    Choose a problem and we will show the symptoms it causes, what the repair
+                  <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                    Choose a problem and we will show you the symptoms it causes, what the repair
                     involves, and where the part sits.
                   </p>
                 )}
@@ -239,26 +344,28 @@ export default function RepairWizard({
           </>
         )}
 
-        {/* ------------------------------------------------- 3. location */}
-        {step === 2 && (
+        {/* -------------------------------------------------- 5. location */}
+        {step === 4 && (
           <>
-            <h2 className="text-xl font-bold tracking-tight">Where are you?</h2>
-            <p className="mt-1.5 text-sm text-muted">
-              Every result is measured from your position — repair shops within 15 km, service
-              centres within 20 km.
+            <h2 className="text-lg font-semibold">Where are you?</h2>
+            <p className="mt-1 text-sm text-muted">
+              We measure every result from your actual position — repair shops within 15 km,
+              service centres within 20 km.
             </p>
 
             {gps || pin ? (
               <div className="mt-6 rounded-2xl border border-yellow/40 bg-yellow/10 p-5 text-center">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-yellowsoft">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-yellowsoft">
                   {gps ? 'Located by GPS' : 'Using pincode'}
                 </p>
-                <p className="mt-1.5 text-lg font-bold">{gps?.label || pinLabel || pin}</p>
+                <p className="mt-1.5 text-lg font-bold">
+                  {gps?.label ?? pinOptions.find((p) => p.value === pin)?.label ?? pin}
+                </p>
                 <button
-                  onClick={() => { setGps(null); setPin(''); setPinLabel(''); setGpsError('') }}
-                  className="mt-2 text-[11px] text-muted underline hover:text-pink"
+                  onClick={() => { setGps(null); setPin(''); setGpsError('') }}
+                  className="mt-3 text-[11px] text-muted underline hover:text-pink"
                 >
-                  change location
+                  use a different location
                 </button>
               </div>
             ) : (
@@ -275,8 +382,8 @@ export default function RepairWizard({
                   </svg>
                   {gpsBusy ? 'Finding you…' : 'Use my current location'}
                 </button>
-                <p className="mt-2.5 text-center text-[11px] text-muted">
-                  Used only to measure distance. Never stored against your name.
+                <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
+                  Your browser will ask permission. Used only to measure distance.
                 </p>
 
                 {gpsError && (
@@ -285,7 +392,7 @@ export default function RepairWizard({
                   </p>
                 )}
 
-                <div className="my-5 flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-muted">
+                <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted">
                   <span className="h-px flex-1 bg-line" />or pincode<span className="h-px flex-1 bg-line" />
                 </div>
                 <div className="flex gap-2">
@@ -298,10 +405,10 @@ export default function RepairWizard({
                   />
                   <button
                     onClick={findPin}
-                    disabled={pinBusy || newPin.replace(/\D/g, '').length !== 6}
+                    disabled={looking || newPin.replace(/\D/g, '').length !== 6}
                     className="btn-ghost shrink-0 px-5 py-2 text-sm"
                   >
-                    {pinBusy ? '…' : 'Find'}
+                    {looking ? '…' : 'Find'}
                   </button>
                 </div>
                 {pinError && <p className="mt-2 text-xs text-pinksoft">{pinError}</p>}
@@ -310,54 +417,58 @@ export default function RepairWizard({
           </>
         )}
 
-        {/* --------------------------------------------------- 4. timing */}
-        {step === 3 && (
+        {/* ---------------------------------------------------- 6. timing */}
+        {step === 5 && (
           <>
-            <h2 className="text-xl font-bold tracking-tight">Two last things</h2>
-            <p className="mt-1.5 text-sm text-muted">Both change which route we recommend.</p>
-
-            <p className="mt-6 mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-              How soon do you need it?
+            <h2 className="text-lg font-semibold">Last two questions</h2>
+            <p className="mt-1 text-sm text-muted">
+              These change which option we recommend, so they matter.
             </p>
-            <div className="grid gap-2 sm:grid-cols-3">
+
+            <p className="mt-5 mb-2 text-xs font-medium text-muted">How soon do you need it?</p>
+            <div className="grid gap-2.5 sm:grid-cols-3">
               {[
-                { k: 'SAME_DAY', t: 'Today', d: 'I need it back fast' },
-                { k: 'FEW_DAYS', t: 'A few days', d: 'No real rush' },
-                { k: 'FLEXIBLE', t: 'Flexible', d: 'Cheapest wins' },
+                { k: 'SAME_DAY', t: 'Same day', d: 'I need it today' },
+                { k: 'FEW_DAYS', t: 'A few days', d: 'No rush' },
+                { k: 'FLEXIBLE', t: 'Flexible', d: 'Cheapest is fine' },
               ].map((o) => (
-                <button key={o.k} onClick={() => setUrgency(o.k)} data-on={urgency === o.k}
+                <button key={o.k} data-on={urgency === o.k} onClick={() => setUrgency(o.k)}
                   className="tile p-3 text-left">
-                  <span className="block text-sm font-semibold">{o.t}</span>
+                  <span className="block text-sm font-medium">{o.t}</span>
                   <span className="block text-[11px] text-muted">{o.d}</span>
                 </button>
               ))}
             </div>
 
-            <p className="mt-6 mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-              Still under brand warranty?
-            </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <p className="mt-5 mb-2 text-xs font-medium text-muted">Is it still under warranty?</p>
+            <div className="grid gap-2.5 sm:grid-cols-2">
               {[
-                { v: true, t: 'Yes', d: 'A local repair would cancel it' },
-                { v: false, t: 'No, or not sure', d: 'Out of warranty or over a year old' },
+                { v: true, t: 'Yes, under warranty', d: 'A local repair would cancel it' },
+                { v: false, t: 'No / not sure', d: 'Out of warranty, or past 1 year' },
               ].map((o) => (
-                <button key={String(o.v)} onClick={() => setWarranty(o.v)} data-on={warranty === o.v}
+                <button key={String(o.v)} data-on={warranty === o.v} onClick={() => setWarranty(o.v)}
                   className="tile p-3 text-left">
-                  <span className="block text-sm font-semibold">{o.t}</span>
+                  <span className="block text-sm font-medium">{o.t}</span>
                   <span className="block text-[11px] text-muted">{o.d}</span>
                 </button>
               ))}
             </div>
 
-            <div className="mt-7 flex items-center gap-3 rounded-2xl border border-line bg-surface-2 p-4">
-              {part && <PartIcon kind={part.illustration} className="h-10 w-10 shrink-0 text-pink" />}
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold">
-                  {device ? `${device.brand} ${device.name}` : '—'}
-                </p>
-                <p className="truncate text-xs text-muted">
-                  {part?.name} · {gps?.label || pinLabel || pin}
-                </p>
+            <div className="mt-6 rounded-xl border border-line bg-surface-2 p-4 text-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Summary</p>
+              <div className="mt-2 flex items-center gap-3">
+                {selectedPart && (
+                  <PartIcon kind={selectedPart.illustration} className="h-10 w-10 shrink-0 text-pink" />
+                )}
+                <div className="min-w-0">
+                  <p className="truncate font-medium">
+                    {selectedDevice ? `${selectedDevice.brand} ${selectedDevice.name}` : deviceLabel || '—'}
+                  </p>
+                  <p className="truncate text-xs text-muted">
+                    {selectedPart?.name} ·{' '}
+                    {gps?.label ?? pinOptions.find((p) => p.value === pin)?.label ?? pin}
+                  </p>
+                </div>
               </div>
             </div>
           </>
@@ -365,7 +476,7 @@ export default function RepairWizard({
       </div>
 
       <div className="border-t border-line px-5 py-4">
-        <button onClick={next} disabled={!canNext} className="btn w-full px-5 py-3.5 text-sm">
+        <button onClick={next} disabled={!canNext} className="btn w-full px-5 py-3 text-sm">
           {step === STEPS.length - 1 ? 'Show my repair options' : 'Continue'}
         </button>
       </div>

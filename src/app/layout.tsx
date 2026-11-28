@@ -6,9 +6,9 @@ import './globals.css'
 const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'FixFinder AI — compare every repair option',
+  title: 'Mistri — find the right part, price and repairer',
   description:
-    'Find the right part, compare the price online, at a nearby shop and at the service centre, then pick the best repair route.',
+    'Compare the cost of buying the part yourself, a nearby repair shop, and the brand service centre — then see which one to pick.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -19,9 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <Link href="/" className="flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink text-sm font-bold text-white">
-                FF
+                M
               </span>
-              <span className="grad text-[15px] font-bold tracking-tight">FixFinder AI</span>
+              <span className="grad text-[15px] font-bold tracking-tight">Mistri</span>
             </Link>
             <nav className="flex items-center gap-1 text-sm">
               <Link href="/" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
@@ -42,8 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-16 border-t border-line bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-6">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="grad">FixFinder AI</span>
-              <span className="text-muted">— find the part, compare the price, pick the repair.</span>
+              <span className="grad">Mistri</span>
+              <span className="text-muted">
+                — find the right part, the right price, the right hands.
+              </span>
             </div>
             <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-muted">
               Shops shown beside your results are real businesses from OpenStreetMap, measured from

@@ -9,7 +9,7 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function publicId(): string {
   let s = ''
   for (let i = 0; i < 6; i++) s += ALPHABET[Math.floor(Math.random() * ALPHABET.length)]
-  return 'FF-' + s
+  return 'MR-' + s
 }
 
 const requestSchema = z.object({

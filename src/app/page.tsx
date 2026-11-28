@@ -5,11 +5,11 @@ import RepairWizard from '@/components/RepairWizard'
 export const dynamic = 'force-dynamic'
 
 export default async function Home() {
-  // pincodes are resolved live now, so none are shipped to the browser
-  const [deviceCount, brandCount, parts] = await Promise.all([
+  const [deviceCount, brandCount, parts, pincodes] = await Promise.all([
     prisma.device.count(),
     prisma.brand.count(),
     prisma.partType.findMany({ orderBy: { sortOrder: 'asc' } }),
+    prisma.pincode.findMany({ orderBy: [{ city: 'asc' }, { area: 'asc' }], take: 80 }),
   ])
 
   return (
@@ -34,7 +34,7 @@ export default async function Home() {
         {[
           { n: deviceCount.toLocaleString('en-IN'), l: 'models' },
           { n: brandCount, l: 'brands' },
-          { n: '4', l: 'questions' },
+          { n: '3', l: 'routes compared' },
         ].map((s) => (
           <div key={s.l} className="card px-3 py-3.5">
             <p className="text-xl font-extrabold leading-none text-pink sm:text-2xl">{s.n}</p>
@@ -51,6 +51,9 @@ export default async function Home() {
             slug: p.slug, name: p.name, category: p.category,
             description: p.description, illustration: p.illustration, hotspot: p.hotspot,
             symptoms: p.symptoms, explainer: p.explainer,
+          }))}
+          pincodes={pincodes.map((p) => ({
+            code: p.code, area: p.area, city: p.city, state: p.state,
           }))}
         />
 

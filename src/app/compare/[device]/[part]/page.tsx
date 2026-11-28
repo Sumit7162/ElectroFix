@@ -6,7 +6,6 @@ import { money, moneyRange, gradeLabel, gradeNote } from '@/lib/format'
 import PartIcon from '@/components/PartIcon'
 import DeviceDiagram from '@/components/DeviceDiagram'
 import NearbyPanel from '@/components/NearbyPanel'
-import PriceBars, { type PriceRoute } from '@/components/PriceBars'
 import { serviceCentreSearch, serviceCentreEmbed, mapsEmbed } from '@/lib/maps'
 
 export const dynamic = 'force-dynamic'
@@ -41,33 +40,6 @@ export default async function ComparePage({
   const qs = new URLSearchParams({ device: deviceSlug, part: partSlug, pin: pin ?? '', urgency })
   if (lat && lng) { qs.set('lat', String(lat)); qs.set('lng', String(lng)) }
   if (inWarranty) qs.set('warranty', '1')
-
-  const mid = (a: number, b: number) => Math.round((a + b) / 2)
-  const routes: PriceRoute[] = [
-    online.available && {
-      key: 'ONLINE' as const,
-      label: 'Buy the part yourself',
-      value: mid(online.totalMin!, online.totalMax!),
-      min: online.totalMin, max: online.totalMax,
-      note: 'Part delivered in 3–5 days, then a technician fits it. You pick the quality grade.',
-      recommended: rec.choice === 'ONLINE',
-    },
-    local.available && {
-      key: 'LOCAL' as const,
-      label: 'Nearby repair shop',
-      value: mid(local.estMin, local.estMax),
-      min: local.estMin, max: local.estMax,
-      note: 'Usually same day. Price is an estimate until shops send a real quote.',
-      recommended: rec.choice === 'LOCAL',
-    },
-    service.available && {
-      key: 'SERVICE_CENTER' as const,
-      label: 'Brand service centre',
-      value: service.price,
-      note: `Genuine part and official warranty, about ${service.turnaroundDays} days.`,
-      recommended: rec.choice === 'SERVICE_CENTER',
-    },
-  ].filter(Boolean) as PriceRoute[]
 
   const where = c.origin
     ? c.usingGps
@@ -145,11 +117,6 @@ export default async function ComparePage({
               </ul>
             )}
           </section>
-
-          {/* ---------------------------------------------- price chart */}
-          <div className="mt-5">
-            <PriceBars routes={routes} />
-          </div>
 
           {/* ------------------------------------------- the three routes */}
           <div className="mt-5 grid gap-4 sm:grid-cols-3">

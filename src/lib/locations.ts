@@ -58,7 +58,7 @@ export async function lookupPincode(raw: string): Promise<PinResult> {
       'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in' +
       `&postalcode=${encodeURIComponent(code)}`
     const res = await fetch(url, {
-      headers: { 'user-agent': 'FixFinderAI/1.0 (repair comparison)', accept: 'application/json' },
+      headers: { 'user-agent': 'Mistri/1.0 (repair comparison)', accept: 'application/json' },
       next: { revalidate: 60 * 60 * 24 * 30 },
     })
     const hits = (await res.json()) as Array<{ lat: string; lon: string }>
@@ -110,7 +110,7 @@ export async function locateFromCoords(lat: number, lng: number): Promise<GeoRes
       'https://nominatim.openstreetmap.org/reverse?format=json&zoom=16&addressdetails=1' +
       `&lat=${lat}&lon=${lng}`
     const res = await fetch(url, {
-      headers: { 'user-agent': 'FixFinderAI/1.0 (repair comparison)', accept: 'application/json' },
+      headers: { 'user-agent': 'Mistri/1.0 (repair comparison)', accept: 'application/json' },
       next: { revalidate: 60 * 60 * 24 },
     })
     const j = (await res.json()) as {

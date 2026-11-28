@@ -14,13 +14,8 @@
   --pink-soft: #9d174d;
   --yellow: #a16207;
   --yellow-soft: #854d0e;
-  --cyan: #0891b2;
+  --cyan: #0e7490;
   --violet: #7c3aed;
-
-  /* chart series — validated for colour-vision deficiency, light surface */
-  --series-a: #7c3aed;
-  --series-b: #a16207;
-  --series-c: #0891b2;
 
   /* bright versions, fills and gradients only — never text */
   --pink-vivid: #ff4d8d;
@@ -127,7 +122,7 @@ body {
 }
 .chip-pink   { background: rgba(219, 39, 119, .12); color: var(--pink-soft); }
 .chip-yellow { background: rgba(161, 98, 7, .14);  color: var(--yellow-soft); }
-.chip-cyan   { background: rgba(8, 145, 178, .13); color: #0e7490; }
+.chip-cyan   { background: rgba(14, 116, 144, .12); color: var(--cyan); }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--surface-2); }

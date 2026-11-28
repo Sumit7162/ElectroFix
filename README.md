@@ -1,8 +1,8 @@
-# FixFinder AI
+# Mistri
 
-**One picture. Every part. Every price. The right technician.**
+**Find the right part, the right price, and the right hands.**
 
-A repair decision engine. The customer picks their device and what broke; FixFinder
+A repair decision engine. The customer picks their device and what broke; Mistri
 compares the three real routes side by side and recommends one:
 
 | Route | What it shows |
