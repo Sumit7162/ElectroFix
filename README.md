@@ -17,13 +17,14 @@ repair is even worth it against the device's second-hand value.
 
 ---
 
-## Current status — Phase 2 complete
+## Current status — Phase 3 (alerts + quote reading) complete
 
 - [x] **Phase 0** — schema, migrations, seed data
 - [x] **Phase 1** — device/part picker, 3-way comparison, recommendation engine, quote
       request flow, shop dashboard
 - [x] **Phase 2** — photo upload, AI device + damaged-part detection (customer confirms)
-- [ ] **Phase 3** — WhatsApp/SMS alerts to shops, lead-credit wallet, affiliate links
+- [x] **Phase 3a** — WhatsApp/SMS alerts to matching shops, free-text → structured quote
+- [ ] **Phase 3b** — lead-credit wallet, affiliate part links
 - [ ] **Phase 4** — shop verification, ratings, admin panel for price data
 - [ ] **Phase 5** — Android app (Expo) on the same API
 
@@ -54,7 +55,8 @@ npx prisma studio           # browse the data in a GUI
 | `/compare/[device]/[part]` | Customer — the 3-way comparison and recommendation |
 | `/request/new` | Customer — send one request to every matching nearby shop |
 | `/request/[id]` | Customer — compare the quotes that came back, accept one |
-| `/shop` | Shop — queue of matching requests, send a price |
+| `/shop` | Shop — queue of matching requests, send a price in plain words |
+| `/outbox` | You — every alert sent to a shop, with status and retry |
 
 ## Data model
 
@@ -69,6 +71,7 @@ ServiceCenter    brand centres by city                            (column C)
 
 RepairRequest ─< Quote >─ Shop                     the quote flow
               └< Rating
+              └< Notification >─ Shop               the alert outbox (phase 3)
 ```
 
 ## Important: the seed data is DEMO data
@@ -85,7 +88,10 @@ for a customer to judge whether a local quote is fair.
 ## Known gaps (deliberate, scheduled for later phases)
 
 - **No authentication.** `/shop` uses a shop picker instead of a login — Phase 4.
-- **Shops are not notified.** Quotes only appear if someone opens `/shop` — Phase 3.
+- **Seeded shops have no phone number.** Sample rows carry the placeholder
+  `not verified` on purpose, so nobody can message an invented business. The
+  development outbox still renders their alert; a live provider fails them.
+- **No lead credits or affiliate links yet** — Phase 3b.
 - **Local-shop figures on the comparison screen are estimates**, derived from the
   part reference price plus a shop margin. Real numbers come from actual quotes.
 
@@ -98,10 +104,42 @@ for a customer to judge whether a local quote is fair.
 - Revenue later: affiliate commission on part links (column A), lead credits or a
   subscription from shops (column B).
 
+## Shop alerts — swapping providers
+
+When a request comes in, every shop that handles that part and whose service
+radius reaches the customer is messaged — nobody has to sit on `/shop` waiting.
+
+Sending is one interface with three backends plus off, selected by
+`NOTIFY_BACKEND` in `.env`:
+
+| Value | What runs | Account | Use for |
+|---|---|---|---|
+| `outbox` | nothing leaves the machine; every message lands in `/outbox` | no | development, demos |
+| `twilio` | Twilio WhatsApp or SMS, over the plain REST API | yes | production |
+| `whatsapp` | Meta WhatsApp Cloud API, direct | yes | production |
+| `off` | no alerts at all | no | — |
+
+The outbox row is written **before** the provider is called, so a crash
+mid-send leaves a `QUEUED` row to retry, never a silently lost alert. Each
+alert carries a `dedupeKey` of `kind:request:shop`, so a retry or a double
+fan-out can never message a shop twice about the same job.
+
+**On WhatsApp templates:** outside the 24 hours after a shop last messaged you,
+Meta only delivers a pre-approved template — a shop that has never replied will
+not receive a free-form alert. That is Meta's rule, not ours. Set
+`WHATSAPP_TEMPLATE` (or Twilio's equivalent) before launch; the Twilio sandbox
+sidesteps it for testing only.
+
+Alerts never include the customer's phone number. The shop earns that by
+quoting and winning — which is also what makes the lead worth charging for in
+Phase 3b.
+
 ## The Claude Bridge — swapping backends
 
-Detection never talks to a provider directly. It goes through one interface with
-three interchangeable backends, selected by `BRIDGE_BACKEND` in `.env`:
+The bridge does two jobs: it reads a photo (Phase 2), and it reads a shop's
+free-text price into the quote form (Phase 3). Neither talks to a provider
+directly — both go through one interface with three interchangeable backends,
+selected by `BRIDGE_BACKEND` in `.env`:
 
 | Value | What runs | API key | Use for |
 |---|---|---|---|
@@ -123,5 +161,23 @@ use, not for serving an application's end users. `local` is for building and
 demoing. Switch to `api` before launch.
 
 Measured on this machine: ~13.6 s for a new photo, ~0.4 s for a repeat (sha256
-dedupe, no second call). Every call writes an `AiDetection` row so detection
-accuracy can be measured against what customers actually confirmed.
+dedupe, no second call); ~7 s to read a free-text quote. Every photo call
+writes an `AiDetection` row so detection accuracy can be measured against what
+customers actually confirmed.
+
+### Reading a shop's own words
+
+A shop types `original screen 4.5k plus 600 fitting, 1 year warranty, ready
+tomorrow` and the quote form fills itself — 4500 / 600 / ORIGINAL / 12 months /
+24 hours. `2.5k`, `same day`, `tomorrow` and `fitting free` all resolve.
+
+Two limits are deliberate:
+
+- **It never submits a quote.** It fills the fields; the shop reviews every one
+  and presses send. A misread price costs nothing.
+- **A field the shop did not mention comes back `null`**, not a guess and not
+  `0`. The form keeps its own default and says which fields were not given.
+
+The market reference price goes into the prompt only so a missing or extra
+digit can be flagged — the model is told, in as many words, never to move the
+shop's price towards it.

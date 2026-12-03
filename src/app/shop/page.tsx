@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import QuoteForm from '@/components/QuoteForm'
 import { money, km } from '@/lib/format'
 import { haversineKm } from '@/lib/geo'
+import { bridgeEnabled } from '@/lib/bridge/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,7 @@ export default async function ShopDashboard({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const sp = await searchParams
+  const canRead = bridgeEnabled()
   const shops = await prisma.shop.findMany({ orderBy: { name: 'asc' } })
   const shopId = typeof sp.shop === 'string' ? sp.shop : shops[0]?.id
   const shop = shops.find((s) => s.id === shopId) ?? shops[0]
@@ -76,7 +78,9 @@ export default async function ShopDashboard({
           ))}
         </div>
         <p className="w-full text-[11px] text-muted">
-          Login comes in a later phase — pick a shop to see its queue.
+          Login comes in a later phase — pick a shop to see its queue. Alerts for these requests
+          are listed in the{' '}
+          <Link href="/outbox" className="underline hover:text-foreground">outbox</Link>.
         </p>
       </div>
 
@@ -141,6 +145,7 @@ export default async function ShopDashboard({
                       shopId={shop.id}
                       suggestPart={suggestPart}
                       suggestLabour={suggestLabour}
+                      canRead={canRead}
                     />
                   )}
                 </li>

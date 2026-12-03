@@ -212,19 +212,34 @@
                                             below threshold → ask the human
 
 bridge/
-  client.ts        one Anthropic client, retry, spend logging
-  schemas.ts       Zod schemas — the contract, shared by prompt and DB
-  analyze.ts          photo + text  → { device candidates[], partSlug, confidences }
-  actions.ts          upload → sha256 → dedupe → analyze
+  client.ts           backend selection, confidence threshold, status banner
+  schemas.ts          Zod schemas — the contract, shared by prompt and DB
+  analyze.ts          photo + text  -> { device candidates[], partSlug, confidences }
+  actions.ts          upload -> sha256 -> dedupe -> analyze
+  parse-quote.ts      a shop's own words -> { partPrice, labourPrice, grade, ... }
+  quote-actions.ts    the server action behind the plain-words box on /shop
+  backends/types.ts   one request shape; the image is optional, so a call
+                      can be photo+text or text only
   backends/local.ts   the Claude Code CLI on this machine   (no API key)
   backends/api.ts     the Anthropic API with a key          (production)
 
   BRIDGE_BACKEND = local | api | off      one line in .env
-  parseQuote.ts       whatsapp text → { partPrice, labourPrice, grade, ... }
-  explain.ts          verdict       → reason in the customer's language</div>
+
+notify/                                   phase 3
+  dispatch.ts         match shops -> write outbox rows -> send -> record
+  templates.ts        the message bodies, in one reviewable place
+  client.ts           backend selection + the /outbox status banner
+  backends/outbox.ts    nothing leaves the machine           (development)
+  backends/twilio.ts    Twilio WhatsApp or SMS               (production)
+  backends/whatsapp.ts  Meta WhatsApp Cloud API              (production)
+
+  NOTIFY_BACKEND = outbox | twilio | whatsapp | off</div>
     <table style="margin-top:16px">
       <tr><th>Guardrail</th><th>Why</th></tr>
-      <tr><td><b>Claude never outputs a price</b></td><td>Prices come only from the database. An invented price is the one error that costs a customer real money.</td></tr>
+      <tr><td><b>Claude never invents a price</b></td><td>Every figure shown to a customer comes from the database. The one place the bridge returns money is reading back a price the shop itself typed &mdash; and it is told never to move that number towards the market reference, which is in the prompt only so a missing digit can be flagged.</td></tr>
+      <tr><td><b>A read quote is never submitted</b></td><td>The bridge fills the quote form; the shop reviews every field and presses send. A misread price costs nothing. A field the shop did not mention comes back <span class="mono">null</span>, never a guess and never 0.</td></tr>
+      <tr><td><b>Alerts carry no customer number</b></td><td>A shop earns the customer's phone by quoting and winning &mdash; which is also what makes the lead worth charging for in phase 3b.</td></tr>
+      <tr><td><b>Outbox written before the send</b></td><td>A crash mid-send leaves a <span class="mono">QUEUED</span> row to retry, never a silently lost alert. A <span class="mono">dedupeKey</span> of kind:request:shop means a retry can never message a shop twice about one job.</td></tr>
       <tr><td><b>Claude never picks the route</b></td><td>The rule engine decides. The bridge only fills in the form and writes the explanation.</td></tr>
       <tr><td><b>Confidence gate + human confirm</b></td><td>A photo of a cracked phone is weak evidence of a model number.</td></tr>
       <tr><td><b>Falls back to the manual picker</b></td><td>No key, API down, or low confidence — the Phase 1 flow still works. The site never breaks.</td></tr>
@@ -243,7 +258,8 @@ bridge/
       <tr><td><b>0</b></td><td>Schema, migrations, seed data</td><td>—</td><td>—</td><td><span class="pill done">Done</span></td></tr>
       <tr><td><b>1</b></td><td>Device picker, 3-way comparison, recommendation engine, quote request, shop dashboard</td><td>—</td><td>—</td><td><span class="pill done">Done</span></td></tr>
       <tr><td><b>2</b></td><td>Photo upload → device + damaged part detected → customer confirms. Hash dedupe, audit trail, swappable backend.</td><td>1 · 2</td><td>nothing — runs on the local Claude Code session</td><td><span class="pill done">Done</span></td></tr>
-      <tr><td><b>3</b></td><td>WhatsApp to shops, free-text → structured quote, lead-credit wallet, affiliate links</td><td>3</td><td>WhatsApp / Twilio, affiliate account</td><td><span class="pill todo">Next</span></td></tr>
+      <tr><td><b>3a</b></td><td>Alerts to every matching shop, free-text → structured quote. Outbox, dedupe, retry, swappable sender.</td><td>3</td><td>nothing — the dev outbox needs no provider account</td><td><span class="pill done">Done</span></td></tr>
+      <tr><td><b>3b</b></td><td>Lead-credit wallet, affiliate part links</td><td>—</td><td>payment rail, affiliate account</td><td><span class="pill todo">Next</span></td></tr>
       <tr><td><b>4</b></td><td>Login, shop verification, ratings, admin panel for price data</td><td>—</td><td>nothing</td><td><span class="pill todo">Planned</span></td></tr>
       <tr><td><b>5</b></td><td>Bulk catalogue ingest — messy supplier lists → canonical rows</td><td>4</td><td>real supplier price lists</td><td><span class="pill todo">Planned</span></td></tr>
       <tr><td><b>6</b></td><td>Android app on the same API, camera-first</td><td>1 · 2</td><td>Phases 2–4 first</td><td><span class="pill todo">Planned</span></td></tr>
@@ -276,6 +292,7 @@ bridge/
       <div class="kv"><b>/request/new</b><span>send to nearby shops</span></div>
       <div class="kv"><b>/request/[id]</b><span>compare quotes, accept</span></div>
       <div class="kv"><b>/shop</b><span>shop queue + quote form</span></div>
+      <div class="kv"><b>/outbox</b><span>shop alerts, status + retry</span></div>
     </div>
   </div>
   <p class="note" style="margin-top:14px"><b>Demo data warning.</b> Every price, shop, phone number and

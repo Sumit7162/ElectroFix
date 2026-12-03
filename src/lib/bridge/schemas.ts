@@ -61,3 +61,65 @@ export const JSON_SHAPE = `{
   "deviceCategory": "PHONE" | "LAPTOP" | "UNKNOWN",
   "isElectronicDevice": true
 }`
+
+// --------------------------------------------------- free-text quote (Phase 3)
+
+/**
+ * A shop types its price the way it would say it on the phone - "screen 2500
+ * plus 500 fitting, OEM, 6 month warranty, ready tomorrow" - and this is what
+ * comes back. The shop still sees every field and presses send: the bridge
+ * fills the form, it never submits one.
+ *
+ * Nulls matter here. A field the shop did not mention must come back null so
+ * the form keeps its own default, rather than the model inventing a number.
+ */
+export const quoteParseSchema = z.object({
+  partPrice: z
+    .number()
+    .nullable()
+    .describe('Price of the part alone, in rupees. Null if the shop only gave one total.'),
+  labourPrice: z
+    .number()
+    .nullable()
+    .describe('Fitting or labour charge, in rupees. Null if not mentioned separately.'),
+  totalPrice: z
+    .number()
+    .nullable()
+    .describe('All-in price if the shop gave one, in rupees. Null otherwise.'),
+  partGrade: z
+    .enum(['ORIGINAL', 'OEM', 'COMPATIBLE', 'REFURBISHED', 'USED', 'UNKNOWN'])
+    .describe('Part quality. UNKNOWN if the shop did not say.'),
+  warrantyMonths: z
+    .number()
+    .nullable()
+    .describe('Warranty in months. Convert "1 year" to 12. Null if not mentioned.'),
+  turnaroundHours: z
+    .number()
+    .nullable()
+    .describe(
+      'Hours until ready. "same day" is 8, "tomorrow" is 24, "2 days" is 48. Null if not mentioned.',
+    ),
+  note: z
+    .string()
+    .describe('Anything else the shop promised, in its own words. Empty string if nothing.'),
+  confidence: z.number().describe('0 to 1. How certain the reading of the prices is.'),
+  unclear: z
+    .array(z.string())
+    .describe('Field names you had to guess at or could not find. Empty if all were clear.'),
+})
+
+export type QuoteParse = z.infer<typeof quoteParseSchema>
+
+export const QUOTE_JSON_SHAPE = `{
+  "partPrice": 2500,
+  "labourPrice": 500,
+  "totalPrice": null,
+  "partGrade": "ORIGINAL" | "OEM" | "COMPATIBLE" | "REFURBISHED" | "USED" | "UNKNOWN",
+  "warrantyMonths": 6,
+  "turnaroundHours": 24,
+  "note": "anything else promised, or empty string",
+  "confidence": 0.0,
+  "unclear": ["field names you guessed at"]
+}
+
+Use null, not 0, for any number the shop did not actually give.`

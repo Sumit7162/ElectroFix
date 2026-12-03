@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <Link href="/" className="flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink text-sm font-bold text-white">
-                M
+                E
               </span>
               <span className="grad text-[15px] font-bold tracking-tight">ElectroFix</span>
             </Link>
@@ -32,6 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <Link href="/shop" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
                 For shops
+              </Link>
+              <Link href="/outbox" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
+                Outbox
               </Link>
             </nav>
           </div>

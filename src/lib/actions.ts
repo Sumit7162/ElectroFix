@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { notifyNewRequest, notifyQuoteAccepted } from '@/lib/notify/dispatch'
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function publicId(): string {
@@ -60,6 +61,10 @@ export async function createRequest(_prev: unknown, formData: FormData) {
       urgency: d.urgency,
     },
   })
+
+  // Phase 3: alert every shop that handles this part nearby. It never throws,
+  // so a notifier problem cannot stop a customer from creating a request.
+  await notifyNewRequest(created.id)
 
   redirect(`/request/${created.publicId}`)
 }
@@ -135,5 +140,8 @@ export async function acceptQuote(formData: FormData) {
     }),
   ])
 
+  await notifyQuoteAccepted(quoteId)
+
   revalidatePath(`/request/${quote.request.publicId}`)
+  revalidatePath('/outbox')
 }

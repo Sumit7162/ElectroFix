@@ -1,14 +1,13 @@
 import { spawn } from 'node:child_process'
 import path from 'node:path'
-import { JSON_SHAPE } from '../schemas'
 import { buildUserText } from './api'
 import { extractJson, type BridgeBackend, type BridgeRequest, type BridgeResponse } from './types'
 
 const TIMEOUT_MS = 240_000
 
 /**
- * Runs detection through the Claude Code CLI already installed and logged in
- * on this machine, so no API key is needed.
+ * Runs through the Claude Code CLI already installed and logged in on this
+ * machine, so no API key is needed.
  *
  * Development and demo only: a Claude Code subscription is not licensed to
  * serve an application's end users. Switch BRIDGE_BACKEND to "api" before
@@ -23,30 +22,30 @@ export const localBackend: BridgeBackend = {
     'The Claude Code CLI could not be started. Check that `claude` is on PATH and logged in.',
 
   async run(req: BridgeRequest): Promise<BridgeResponse> {
-    const dir = path.dirname(req.imagePath)
-    const file = path.basename(req.imagePath)
+    // With an image the CLI has to read it off disk, so it runs in that
+    // folder with Read allowed. A text-only call needs no tools at all.
+    const cwd = req.image ? path.dirname(req.image.path) : process.cwd()
+    const args = ['-p', '--output-format', 'json', '--max-turns', '4']
+    if (req.image) args.push('--allowedTools', 'Read')
 
     const prompt = [
       req.system,
       '',
       '---',
       '',
-      `Read the image file "${file}" in the current directory, then answer.`,
-      '',
-      buildUserText(req.userText),
+      ...(req.image
+        ? [`Read the image file "${path.basename(req.image.path)}" in the current directory, then answer.`, '']
+        : []),
+      buildUserText(req.userText, req.instruction),
       '',
       'Reply with ONLY a JSON object in exactly this shape, and no other text:',
-      JSON_SHAPE,
+      req.jsonShape,
     ].join('\n')
 
     // The prompt goes in on stdin, never as an argv: on Windows a long
     // multi-line argument is mangled by the shell and the CLI then answers
     // something unrelated instead of JSON.
-    const { stdout } = await runCli(
-      ['-p', '--output-format', 'json', '--max-turns', '4', '--allowedTools', 'Read'],
-      dir,
-      prompt,
-    )
+    const { stdout } = await runCli(args, cwd, prompt)
 
     const envelope = JSON.parse(stdout) as {
       is_error?: boolean

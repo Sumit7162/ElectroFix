@@ -1,6 +1,6 @@
 // ElectroFix - schema
 // Phase 0/1: devices, part price references, local shops, service centres,
-// repair requests and shop quotes. Drives the 3-way comparison screen.
+// repair requests and shop quotes. Phase 3 adds the notification outbox.
 
 generator client {
   provider = "prisma-client"
@@ -186,8 +186,9 @@ model Shop {
   serviceRadiusKm Int      @default(10)
   createdAt       DateTime @default(now())
 
-  quotes  Quote[]
-  ratings Rating[]
+  quotes        Quote[]
+  ratings       Rating[]
+  notifications Notification[]
 
   @@index([city])
   @@index([pincode])
@@ -244,8 +245,9 @@ model RepairRequest {
   status       RequestStatus @default(OPEN)
   createdAt    DateTime      @default(now())
 
-  quotes  Quote[]
-  ratings Rating[]
+  quotes        Quote[]
+  ratings       Rating[]
+  notifications Notification[]
 
   @@index([city, status])
 }
@@ -325,4 +327,51 @@ model AiDetection {
 
   @@index([imageHash])
   @@index([createdAt])
+}
+
+// --------------------------------------------------------------- notifying
+
+enum NotifyChannel {
+  WHATSAPP
+  SMS
+}
+
+enum NotifyKind {
+  NEW_REQUEST
+  QUOTE_ACCEPTED
+}
+
+enum NotifyStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+/// One row per message we tried to send a shop. This is the outbox: the send
+/// itself is a swappable backend, but the record of what was sent, to whom,
+/// and whether it landed always lives here. Phase 3.
+model Notification {
+  id        String        @id @default(cuid())
+  kind      NotifyKind
+  channel   NotifyChannel @default(WHATSAPP)
+  shop      Shop?         @relation(fields: [shopId], references: [id], onDelete: SetNull)
+  shopId    String?
+  request   RepairRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  requestId String?
+  toPhone   String
+  body      String
+  status    NotifyStatus  @default(QUEUED)
+  /// which notifier actually ran - outbox, twilio, whatsapp
+  backend   String
+  /// the provider's own message id, so a delivery report can be matched later
+  providerId String?
+  error     String?
+  attempts  Int           @default(0)
+  /// one alert per kind + shop + request, so a retry never double-sends
+  dedupeKey String        @unique
+  createdAt DateTime      @default(now())
+  sentAt    DateTime?
+
+  @@index([status, createdAt])
+  @@index([requestId])
 }

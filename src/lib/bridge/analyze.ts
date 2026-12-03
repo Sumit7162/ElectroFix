@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { CONFIDENCE_THRESHOLD, bridgeEnabled } from './client'
 import { getBackend } from './backends'
-import { photoAnalysisSchema } from './schemas'
+import { JSON_SHAPE, photoAnalysisSchema } from './schemas'
 
 export type MatchedDevice = { slug: string; label: string; category: string }
 
@@ -143,9 +143,14 @@ export async function analyzePhoto(input: {
     const response = await backend.run({
       system,
       userText: input.userText ?? '',
-      imagePath: input.imagePath,
-      imageBase64: input.imageBase64,
-      mediaType: input.mediaType,
+      instruction: 'Identify the device and what is damaged.',
+      schema: photoAnalysisSchema,
+      jsonShape: JSON_SHAPE,
+      image: {
+        path: input.imagePath,
+        base64: input.imageBase64,
+        mediaType: input.mediaType,
+      },
     })
 
     const validated = photoAnalysisSchema.safeParse(response.json)
