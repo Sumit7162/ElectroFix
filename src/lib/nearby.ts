@@ -104,7 +104,7 @@ async function runOverpass(query: string): Promise<OsmEl[] | null> {
     try {
       const res = await fetch(`${base}?data=${encodeURIComponent(query)}`, {
         headers: {
-          'user-agent': 'Mistri/1.0 (repair shop finder)',
+          'user-agent': 'ElectroFix/1.0 (repair shop finder)',
           accept: 'application/json',
         },
         next: { revalidate: 60 * 60 * 24 },

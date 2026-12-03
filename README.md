@@ -1,8 +1,8 @@
-# Mistri
+# ElectroFix
 
 **Find the right part, the right price, and the right hands.**
 
-A repair decision engine. The customer picks their device and what broke; Mistri
+A repair decision engine. The customer picks their device and what broke; ElectroFix
 compares the three real routes side by side and recommends one:
 
 | Route | What it shows |
@@ -17,12 +17,12 @@ repair is even worth it against the device's second-hand value.
 
 ---
 
-## Current status — Phase 1 complete
+## Current status — Phase 2 complete
 
 - [x] **Phase 0** — schema, migrations, seed data
 - [x] **Phase 1** — device/part picker, 3-way comparison, recommendation engine, quote
       request flow, shop dashboard
-- [ ] **Phase 2** — photo upload, AI device + damaged-part detection (customer confirms)
+- [x] **Phase 2** — photo upload, AI device + damaged-part detection (customer confirms)
 - [ ] **Phase 3** — WhatsApp/SMS alerts to shops, lead-credit wallet, affiliate links
 - [ ] **Phase 4** — shop verification, ratings, admin panel for price data
 - [ ] **Phase 5** — Android app (Expo) on the same API
@@ -85,7 +85,6 @@ for a customer to judge whether a local quote is fair.
 ## Known gaps (deliberate, scheduled for later phases)
 
 - **No authentication.** `/shop` uses a shop picker instead of a login — Phase 4.
-- **No photo upload or AI yet.** The customer picks the part from a list — Phase 2.
 - **Shops are not notified.** Quotes only appear if someone opens `/shop` — Phase 3.
 - **Local-shop figures on the comparison screen are estimates**, derived from the
   part reference price plus a shop margin. Real numbers come from actual quotes.

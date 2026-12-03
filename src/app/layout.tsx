@@ -6,7 +6,7 @@ import './globals.css'
 const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Mistri — find the right part, price and repairer',
+  title: 'ElectroFix — find the right part, price and repairer',
   description:
     'Compare the cost of buying the part yourself, a nearby repair shop, and the brand service centre — then see which one to pick.',
 }
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink text-sm font-bold text-white">
                 M
               </span>
-              <span className="grad text-[15px] font-bold tracking-tight">Mistri</span>
+              <span className="grad text-[15px] font-bold tracking-tight">ElectroFix</span>
             </Link>
             <nav className="flex items-center gap-1 text-sm">
               <Link href="/" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-16 border-t border-line bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-6">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="grad">Mistri</span>
+              <span className="grad">ElectroFix</span>
               <span className="text-muted">
                 — find the right part, the right price, the right hands.
               </span>

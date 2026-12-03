@@ -1,5 +1,5 @@
 /**
- * Mistri - development seed.
+ * ElectroFix - development seed.
  *
  * NOTE: every price here is an INDICATIVE DEMO VALUE used to make the
  * comparison screen work end to end. Shops, service centres and phone
