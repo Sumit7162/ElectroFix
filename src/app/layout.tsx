@@ -24,8 +24,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="grad text-[15px] font-bold tracking-tight">ElectroFix</span>
             </Link>
             <nav className="flex items-center gap-1 text-sm">
+              <Link href="/catalog" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
+                Catalogue
+              </Link>
               <Link href="/" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
-                Compare
+                Find my repair
               </Link>
               <Link href="/identify" className="rounded-lg px-3 py-1.5 text-muted transition hover:bg-surface-2 hover:text-pinksoft">
                 Photo

@@ -43,6 +43,15 @@ model Device {
   releaseYear Int?
   // rough second-hand value today, used by the "is it worth repairing?" rule
   resaleValue Int?
+  /// real product photo once a licensed source is available; the catalogue
+  /// falls back to a generated device tile while this is null
+  imageUrl    String?
+  /// indicative street price of the device itself, as a range. Derived from
+  /// the model's market tier unless priceVerified is set, exactly like the
+  /// part price references - the catalogue labels it accordingly.
+  priceMin      Int?
+  priceMax      Int?
+  priceVerified Boolean @default(false)
 
   priceRefs      PartPriceRef[]
   officialPrices OfficialPrice[]
