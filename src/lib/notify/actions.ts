@@ -2,10 +2,12 @@
 
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
+import { isStaff } from '@/lib/staff'
 import { deliver } from './dispatch'
 
 /** Put a failed message back in the queue and try it again. */
 export async function retryNotification(formData: FormData): Promise<void> {
+  if (!(await isStaff())) return
   const id = String(formData.get('notificationId') ?? '')
   if (!id) return
 
@@ -18,6 +20,7 @@ export async function retryNotification(formData: FormData): Promise<void> {
 
 /** Retry every failed message in one go. */
 export async function retryAllFailed(): Promise<void> {
+  if (!(await isStaff())) return
   const failed = await prisma.notification.findMany({
     where: { status: 'FAILED' },
     select: { id: true },

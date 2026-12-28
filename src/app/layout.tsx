@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Geist } from 'next/font/google'
+import LogoMark from '@/components/LogoMark'
 import './globals.css'
 
 const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -18,9 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-40 border-b border-line bg-surface">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
             <Link href="/" className="flex shrink-0 items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink text-sm font-bold text-white">
-                E
-              </span>
+              <LogoMark id="logo-header" className="h-9 w-9" />
               <span className="grad text-lg font-bold tracking-tight">ElectroFix</span>
             </Link>
             <form action="/catalog" className="order-last flex w-full sm:order-none sm:w-auto sm:flex-1">
@@ -36,9 +35,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Search
               </button>
             </form>
-            <Link href="/shop" className="ml-auto shrink-0 text-sm font-medium hover:text-pinksoft">
+            {/* a plain link: prefetching this page would pop up its password box everywhere */}
+            <a href="/shop" className="ml-auto shrink-0 text-sm font-medium hover:text-pinksoft">
               For shops
-            </Link>
+            </a>
           </div>
           <nav className="border-t border-line">
             <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto whitespace-nowrap px-4 py-2 text-sm">
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 ['/#parts', 'Spare parts'],
                 ['/#find-repair', 'Find my repair'],
                 ['/identify', 'Search by photo'],
-                ['/outbox', 'Outbox'],
+                ...(process.env.NODE_ENV === 'production' ? [] : [['/outbox', 'Outbox']]),
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="text-muted transition hover:text-pinksoft">
                   {label}
@@ -64,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-16 border-t border-line bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-6">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <LogoMark id="logo-footer" className="h-6 w-6" />
               <span className="grad">ElectroFix</span>
               <span className="text-muted">
                 — find the right part, the right price, the right hands.

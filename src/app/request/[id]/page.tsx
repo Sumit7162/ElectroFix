@@ -75,11 +75,13 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               Your request went to {matching} shops that handle {req.partType.name.toLowerCase()}.
               Quotes usually arrive within a few hours.
             </p>
-            <p className="mt-4 text-[11px] text-muted">
-              Testing this build? Open the{' '}
-              <Link href="/shop" className="underline hover:text-foreground">shop dashboard</Link>{' '}
-              and send a quote as a shop.
-            </p>
+            {process.env.NODE_ENV !== 'production' && (
+              <p className="mt-4 text-[11px] text-muted">
+                Testing this build? Open the{' '}
+                <Link href="/shop" className="underline hover:text-foreground">shop dashboard</Link>{' '}
+                and send a quote as a shop.
+              </p>
+            )}
           </div>
         ) : (
           <ul className="space-y-3">

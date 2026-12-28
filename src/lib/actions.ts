@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { isStaff } from '@/lib/staff'
 import { notifyNewRequest, notifyQuoteAccepted } from '@/lib/notify/dispatch'
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -81,6 +82,7 @@ const quoteSchema = z.object({
 })
 
 export async function submitQuote(_prev: unknown, formData: FormData) {
+  if (!(await isStaff())) return { error: 'Please sign in again to send a quote' }
   const parsed = quoteSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? 'Please check the quote' }

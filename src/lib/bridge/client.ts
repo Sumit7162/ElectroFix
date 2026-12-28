@@ -18,7 +18,9 @@ export function bridgeStatus(): { on: boolean; backend: string; message: string 
       on: false,
       backend: 'off',
       message:
-        'Photo detection is off. Set BRIDGE_BACKEND=local in .env to use the Claude Code already installed on this machine, or add an ANTHROPIC_API_KEY.',
+        process.env.NODE_ENV === 'production'
+          ? 'Photo reading is not available yet. Pick your device and the problem below.'
+          : 'Photo detection is off. Set BRIDGE_BACKEND=local in .env to use the Claude Code already installed on this machine, or add an ANTHROPIC_API_KEY.',
     }
   }
   if (!backend.available()) {

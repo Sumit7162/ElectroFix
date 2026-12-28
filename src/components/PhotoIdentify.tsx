@@ -3,6 +3,7 @@
 import { useActionState, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { analyzeUpload, type UploadState } from '@/lib/bridge/actions'
+import { shrinkPhoto } from '@/lib/shrink-photo'
 import Combobox, { type ComboOption } from './Combobox'
 import { searchAllDevices, type DeviceRow } from '@/lib/catalogue'
 import PartIcon from './PartIcon'
@@ -23,6 +24,7 @@ export default function PhotoIdentify({
   const router = useRouter()
   const [state, action, pending] = useActionState<UploadState, FormData>(analyzeUpload, null)
   const [preview, setPreview] = useState<string | null>(null)
+  const [shrinking, setShrinking] = useState(false)
 
   const [deviceSlug, setDeviceSlug] = useState('')
   const [partSlug, setPartSlug] = useState('')
@@ -123,9 +125,20 @@ export default function PhotoIdentify({
             accept="image/jpeg,image/png,image/webp"
             capture="environment"
             className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
+            onChange={async (e) => {
+              const input = e.currentTarget
+              const f = input.files?.[0]
               setPreview(f ? URL.createObjectURL(f) : null)
+              if (!f) return
+              setShrinking(true)
+              const small = await shrinkPhoto(f)
+              // skip if another photo was chosen meanwhile
+              if (small !== f && input.files?.[0] === f) {
+                const dt = new DataTransfer()
+                dt.items.add(small)
+                input.files = dt.files
+              }
+              setShrinking(false)
             }}
             required
           />
@@ -152,7 +165,7 @@ export default function PhotoIdentify({
         </label>
 
         <button
-          disabled={pending}
+          disabled={pending || shrinking}
           className="mt-4 w-full rounded-xl btn px-5 py-3 text-sm disabled:opacity-50"
         >
           {pending ? 'Looking at the photo…' : 'Identify my device and the damage'}

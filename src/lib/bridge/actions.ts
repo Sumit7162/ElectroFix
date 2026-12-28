@@ -36,19 +36,22 @@ export async function analyzeUpload(_prev: UploadState, formData: FormData): Pro
   const imageHash = createHash('sha256').update(buffer).digest('hex')
   const filename = `${imageHash}.${EXT[mediaType]}`
   const diskPath = path.join(process.cwd(), 'public', 'uploads', filename)
-  const photoUrl = `/uploads/${filename}`
-
-  // same bytes, same file - no need to write it twice
-  try {
-    await access(diskPath)
-  } catch {
-    await writeFile(diskPath, buffer)
-  }
 
   if (!bridgeEnabled()) {
-    return {
-      photoUrl,
-      result: { ok: false, reason: 'DISABLED', message: bridgeStatus().message },
+    return { result: { ok: false, reason: 'DISABLED', message: bridgeStatus().message } }
+  }
+
+  // Vercel's disk is read-only, and the API backend sends the bytes instead
+  const onDisk = !process.env.VERCEL
+
+  const photoUrl = onDisk ? `/uploads/${filename}` : undefined
+
+  // same bytes, same file - no need to write it twice
+  if (onDisk) {
+    try {
+      await access(diskPath)
+    } catch {
+      await writeFile(diskPath, buffer)
     }
   }
 

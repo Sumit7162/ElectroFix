@@ -76,6 +76,28 @@ npx tsx prisma/device-prices.ts        # rough estimates for every model
 npx tsx scripts/apply-device-prices.ts # collected prices on top
 ```
 
+## Deploying to Vercel
+
+The app needs a hosted PostgreSQL database. It uses Supabase in Ireland, so `vercel.json` runs the app in Dublin, next to it.
+Copy the local database into it once, which brings the catalogue, prices and photos along:
+
+```bash
+pg_dump --no-owner --no-acl --exclude-table-data='"AiDetection"' "$LOCAL_URL" | psql -v ON_ERROR_STOP=1 "$CLOUD_URL"
+```
+
+Use the direct (not pooled) address for the copy. Settings in Vercel:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | the "Transaction pooler" address (port 6543), ending in `?uselibpqcompat=true&sslmode=require` |
+| `STAFF_PASSWORD` | a long password for `/shop` and `/outbox`; without it they stay closed |
+| `APP_URL` | the public address of the site |
+| `NOTIFY_BACKEND` | `outbox` until a WhatsApp or Twilio account exists |
+| `BRIDGE_BACKEND` | `off`, or `api` together with `ANTHROPIC_API_KEY` |
+| `NEXT_PUBLIC_*` | as in `.env.example` |
+
+`BRIDGE_BACKEND=local` cannot work there: it uses the Claude Code on your own machine.
+
 ## Screens
 
 | Route | Who it is for |
