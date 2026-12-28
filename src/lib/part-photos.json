@@ -1,0 +1,636 @@
+{
+  "phone-inside": [
+    {
+      "src": "/parts/phone-inside-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "iPhone 6s opened: display on the left, battery and board on the right",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_6s_-_opened-92987.jpg"
+    },
+    {
+      "src": "/parts/phone-inside-2.webp",
+      "width": 640,
+      "height": 960,
+      "caption": "Motorola Moto X4 with the back removed",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Motorola_Moto_X4_(X1900-7)_-_case_opened-8502.jpg"
+    },
+    {
+      "src": "/parts/phone-inside-3.webp",
+      "width": 960,
+      "height": 640,
+      "caption": "Fairphone 3 split into its replaceable modules",
+      "author": "PKFP",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fairphone_3_modules_on_display.jpg"
+    }
+  ],
+  "display": [
+    {
+      "src": "/parts/display-1.webp",
+      "width": 490,
+      "height": 960,
+      "caption": "iPhone 5s display and touch layer, removed",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_5s_(model_A1457)_-_display_and_digitizer-5115.jpg"
+    },
+    {
+      "src": "/parts/display-2.webp",
+      "width": 644,
+      "height": 960,
+      "caption": "Back of an iPhone 5s display assembly",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_5s_(model_A1457)_-_display,_rear_view-4821.jpg"
+    }
+  ],
+  "battery": [
+    {
+      "src": "/parts/battery-1.webp",
+      "width": 881,
+      "height": 960,
+      "caption": "Removable Samsung phone battery",
+      "author": "Santeri Viinamäki",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xcover_2_battery.JPG"
+    },
+    {
+      "src": "/parts/battery-2.webp",
+      "width": 720,
+      "height": 960,
+      "caption": "Swollen Samsung battery: stop using a phone in this state",
+      "author": "Saimmx",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:20250807_200830_Swollen_Samsung_battery,_front.jpg"
+    }
+  ],
+  "charging-port": [
+    {
+      "src": "/parts/charging-port-1.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "Huawei P8 Lite 2017 lower board with its USB port",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_P8_Lite_2017_-_lower_board_with_USB_connector-5137.jpg"
+    },
+    {
+      "src": "/parts/charging-port-2.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "iPhone 5s Lightning connector and flex cable",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_5s_(model_A1457)_-_Lightning_connector_and_microphone-5112.jpg"
+    }
+  ],
+  "back-glass": [
+    {
+      "src": "/parts/back-glass-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Huawei P8 Lite 2017 with the rear cover taken off",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_P8_Lite_2017_-_rear_cover_separated-4816.jpg"
+    },
+    {
+      "src": "/parts/back-glass-2.webp",
+      "width": 594,
+      "height": 960,
+      "caption": "Inside face of the same rear cover",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_P8_Lite_2017_-_rear_cover,_inner_view-4818.jpg"
+    }
+  ],
+  "rear-camera": [
+    {
+      "src": "/parts/rear-camera-1.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "iPhone 6s rear camera module",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_6s_-_rear_camera_-_separated-93114.jpg"
+    },
+    {
+      "src": "/parts/rear-camera-2.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Dual rear camera from a Motorola Moto X4",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Motorola_Moto_X4_(X1900-7)_-_dual_lens-9174.jpg"
+    }
+  ],
+  "front-camera": [
+    {
+      "src": "/parts/front-camera-1.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "iPhone 6s front camera and sensor cable",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_6s_-_FaceTime_camera_module-7552.jpg"
+    },
+    {
+      "src": "/parts/front-camera-2.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Huawei Y6 2019 front camera on its board",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_Y6_(2019,_model_MRD-LX1)_-_board_1_-_front-facing_camera-47216.jpg"
+    }
+  ],
+  "speaker": [
+    {
+      "src": "/parts/speaker-1.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "iPhone 5s loudspeaker",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_5s_(model_A1457)_-_loudspeaker-5111.jpg"
+    },
+    {
+      "src": "/parts/speaker-2.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "Huawei P8 Lite 2017 loudspeaker unit",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_P8_Lite_2017_-_lower_board_with_loudspeaker-6761.jpg"
+    }
+  ],
+  "biometrics": [
+    {
+      "src": "/parts/biometrics-1.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "iPhone 6s Touch ID button and cable",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_6s_-_Touch_ID_front_view-93104.jpg"
+    },
+    {
+      "src": "/parts/biometrics-2.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Fingerprint sensors from Huawei phones",
+      "author": "Prosinec 2020",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_Finger_print_unit_A.jpg"
+    }
+  ],
+  "sim-tray": [
+    {
+      "src": "/parts/sim-tray-1.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "SIM trays from Huawei phones",
+      "author": "Prosinec 2020",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:SIM_TRAY_-_Huawei.jpg"
+    }
+  ],
+  "vibration-motor": [
+    {
+      "src": "/parts/vibration-motor-1.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "iPhone 5s vibration motor",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_5s_(model_A1457)_-_vibrating_alert_motor-5102.jpg"
+    },
+    {
+      "src": "/parts/vibration-motor-2.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "iPhone 6s Taptic Engine",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_6s_-_Taptic_Engine-92994.jpg"
+    }
+  ],
+  "motherboard": [
+    {
+      "src": "/parts/motherboard-1.webp",
+      "width": 960,
+      "height": 567,
+      "caption": "iPhone 6s motherboard",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_6s_-_motherboard-93106.jpg"
+    },
+    {
+      "src": "/parts/motherboard-2.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Huawei P8 Lite 2017 motherboard",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_P8_Lite_2017_-_main_board-6717.jpg"
+    },
+    {
+      "src": "/parts/motherboard-3.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "Samsung Galaxy J5 2017 motherboard",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_J5_(2017,_SM-J530F-DS)_-_board-1037.jpg"
+    }
+  ],
+  "processor": [
+    {
+      "src": "/parts/processor-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Qualcomm Snapdragon 630 (SDM630)",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Motorola_Moto_X4_(X1900-7)_-_board_-_Qualcomm_SDM630-9193.jpg"
+    },
+    {
+      "src": "/parts/processor-2.webp",
+      "width": 869,
+      "height": 960,
+      "caption": "Apple A7",
+      "author": "Henriok",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "source": "https://commons.wikimedia.org/wiki/File:Apple_A7_chip.jpg"
+    },
+    {
+      "src": "/parts/processor-3.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "MediaTek MT6761V",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_Y6_(2019,_model_MRD-LX1)_-_board_1_-_Mediatek_MT6761V-7108.jpg"
+    }
+  ],
+  "phone-ram": [
+    {
+      "src": "/parts/phone-ram-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "SK Hynix memory chip on a Samsung Galaxy J5 2017 board",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_J5_(2017,_SM-J530F-DS)_-_board_-_SK_Hynix_H9CKNNNBJTAP-1039.jpg"
+    },
+    {
+      "src": "/parts/phone-ram-2.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Samsung combined memory and storage chip on a Huawei Y6 2019 board",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huawei_Y6_(2019,_model_MRD-LX1)_-_board_1_-_Samsung_KMQD60013M-B318-7107.jpg"
+    }
+  ],
+  "phone-storage": [
+    {
+      "src": "/parts/phone-storage-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Samsung storage chip on a Galaxy J5 2017 board",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_J5_(2017,_SM-J530F-DS)_-_board_-_Samsung_KLMAG1JETD-B041-1040.jpg"
+    },
+    {
+      "src": "/parts/phone-storage-2.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Toshiba flash storage on an iPhone 5s board",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:IPhone_5s_(model_A1457)_-_mainboard_-_Toshiba_THGBX3G7D2KLA0C-6699.jpg"
+    }
+  ],
+  "laptop-inside": [
+    {
+      "src": "/parts/laptop-inside-1.webp",
+      "width": 960,
+      "height": 628,
+      "caption": "Razer Blade Pro 17 with the bottom cover removed",
+      "author": "Benlisquare",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Razer_Blade_Pro_17_(2020_model)_with_backplate_removed.jpg"
+    },
+    {
+      "src": "/parts/laptop-inside-2.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Inside a Lenovo IdeaPad 3",
+      "author": "Tim Sheerman-Chase",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Laptop_Internals_Lenovo_IdeaPad_3_15ADA05.jpg"
+    }
+  ],
+  "laptop-display": [
+    {
+      "src": "/parts/laptop-display-1.webp",
+      "width": 960,
+      "height": 652,
+      "caption": "Lenovo ThinkPad X220 display panel in its lid",
+      "author": "Siarhei Besarab",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Disassembled_LCD_screen_assembly_of_a_Lenovo_ThinkPad_X220.jpg"
+    }
+  ],
+  "laptop-battery": [
+    {
+      "src": "/parts/laptop-battery-1.webp",
+      "width": 960,
+      "height": 340,
+      "caption": "Acer lithium-ion battery pack",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Acer_AC10D31_Li-ion_battery_pack-3588.jpg"
+    },
+    {
+      "src": "/parts/laptop-battery-2.webp",
+      "width": 960,
+      "height": 295,
+      "caption": "The cells inside a laptop battery",
+      "author": "Lead holder",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lithiumion-laptop-battery-internals.jpg"
+    }
+  ],
+  "laptop-keyboard": [
+    {
+      "src": "/parts/laptop-keyboard-1.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "The layers of a laptop keyboard, taken apart",
+      "author": "Asiir (uploader)",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Keyboard_Construction.JPG"
+    },
+    {
+      "src": "/parts/laptop-keyboard-2.webp",
+      "width": 960,
+      "height": 618,
+      "caption": "Lenovo ThinkPad X220 keyboard",
+      "author": "Siarhei Besarab",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lenovo_ThinkPad_X220_7-row_keyboard_US_International_layout.jpg"
+    }
+  ],
+  "dc-jack": [
+    {
+      "src": "/parts/dc-jack-1.webp",
+      "width": 960,
+      "height": 640,
+      "caption": "DC power jack",
+      "author": "oomlout",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2.1mm_DC_Jack.jpg"
+    },
+    {
+      "src": "/parts/dc-jack-2.webp",
+      "width": 708,
+      "height": 960,
+      "caption": "Power jack from an LG P300 laptop",
+      "author": "Genjix",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Genjix_LG_P300_power_jack_front.jpg"
+    }
+  ],
+  "ssd": [
+    {
+      "src": "/parts/ssd-1.webp",
+      "width": 960,
+      "height": 661,
+      "caption": "M.2 NVMe SSD fitted in a laptop",
+      "author": "Designermadsen",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:WesterDigital-Black-NVMe-SSD.jpg"
+    },
+    {
+      "src": "/parts/ssd-2.webp",
+      "width": 960,
+      "height": 712,
+      "caption": "Samsung 860 EVO 2.5-inch SSD, opened",
+      "author": "Grumbler eburg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:SSD-Samsung-EVO-860-250Gb.jpg"
+    },
+    {
+      "src": "/parts/ssd-3.webp",
+      "width": 960,
+      "height": 771,
+      "caption": "mSATA and M.2 SSDs side by side",
+      "author": "Anand Lal Shimpi, anandtech.com",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:M.2_and_mSATA_SSDs_comparison.jpg"
+    }
+  ],
+  "ram": [
+    {
+      "src": "/parts/ram-1.webp",
+      "width": 960,
+      "height": 600,
+      "caption": "Crucial SO-DIMM fitted in a laptop",
+      "author": "Diego Torres Silvestre",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Crucial_CT4G4SFS8213_on_laptop_motherboard_20171218.jpg"
+    },
+    {
+      "src": "/parts/ram-2.webp",
+      "width": 960,
+      "height": 758,
+      "caption": "Assorted SO-DIMM laptop memory modules",
+      "author": "Urban Versis 32",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Assorted_SO-DIMM_Modules.jpg"
+    }
+  ],
+  "hinge": [
+    {
+      "src": "/parts/hinge-1.webp",
+      "width": 960,
+      "height": 574,
+      "caption": "Laptop hinge, removed",
+      "author": "Magog the Ogre",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AMZIX00700.jpg"
+    },
+    {
+      "src": "/parts/hinge-2.webp",
+      "width": 515,
+      "height": 960,
+      "caption": "ThinkPad X220 display hinges compared",
+      "author": "Siarhei V",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lenovo_ThinkPad_X220_LCD_hinges_Kashui_FRU_04W2185_vs_Foxconn_FRU_04W1406.jpg"
+    }
+  ],
+  "trackpad": [
+    {
+      "src": "/parts/trackpad-1.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Touchpad removed from a laptop",
+      "author": "Jānis Vilniņš",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Dismounted_touchpad.JPG"
+    },
+    {
+      "src": "/parts/trackpad-2.webp",
+      "width": 960,
+      "height": 720,
+      "caption": "Back of an HP Pavilion 14 touchpad",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:HP_Pavilion_14-q030sg_-_Touchpad_Cypress_600-20051-01-1414.jpg"
+    }
+  ],
+  "cooling-fan": [
+    {
+      "src": "/parts/cooling-fan-1.webp",
+      "width": 960,
+      "height": 640,
+      "caption": "Laptop fan and copper heat pipes",
+      "author": "Kristoferb",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Laptop_Heat_Pipe.JPG"
+    },
+    {
+      "src": "/parts/cooling-fan-2.webp",
+      "width": 960,
+      "height": 602,
+      "caption": "Fan and heatsink blocked with dust",
+      "author": "Pogotowie komputerowe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Uk%C5%82ad_ch%C5%82odzenia.jpg"
+    }
+  ],
+  "laptop-motherboard": [
+    {
+      "src": "/parts/laptop-motherboard-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Lenovo G500s motherboard with its fan",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lenovo_G500s_-_motherboard_VILG1-G2_LA-9902P-9637.jpg"
+    },
+    {
+      "src": "/parts/laptop-motherboard-2.webp",
+      "width": 960,
+      "height": 786,
+      "caption": "MacBook Pro A1278 motherboard",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Apple_MacBook_Pro,_model_A1278_-_motherboard-8385.jpg"
+    },
+    {
+      "src": "/parts/laptop-motherboard-3.webp",
+      "width": 960,
+      "height": 540,
+      "caption": "HP Pavilion 14 motherboard",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:HP_Pavilion_14-q030sg_-_motherboard-1159.jpg"
+    }
+  ],
+  "rom": [
+    {
+      "src": "/parts/rom-1.webp",
+      "width": 960,
+      "height": 960,
+      "caption": "Winbond 25Q64 flash chip on an HP Pavilion 14 board",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:HP_Pavilion_14-q030sg_-_motherboard_-_Winbond_25Q64FVSIG-1425.jpg"
+    },
+    {
+      "src": "/parts/rom-2.webp",
+      "width": 960,
+      "height": 625,
+      "caption": "BIOS chip on a ThinkPad X220 board",
+      "author": "Siarhei Besarab",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:BIOS_chip_MXIC_25L6406E_on_a_ThinkPad_X220_motherboard_(FRU_04W3286).jpg"
+    },
+    {
+      "src": "/parts/rom-3.webp",
+      "width": 960,
+      "height": 851,
+      "caption": "Older socketed BIOS chips",
+      "author": "Jud McCranie",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pair_of_BIOS_chips.jpg"
+    }
+  ]
+}

@@ -1,7 +1,10 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import PartIcon from '@/components/PartIcon'
+import PartPhotoCard from '@/components/PartPhotoCard'
+import { photosFor } from '@/lib/part-photos'
 import { money, moneyRange, gradeLabel, gradeNote } from '@/lib/format'
 import { GRADES } from '@/lib/catalog'
 
@@ -68,10 +71,12 @@ export default async function ProductPage({
   const worthIt =
     device.resaleValue && allInMin > device.resaleValue * 0.6 ? device.resaleValue : null
 
+  const photos = photosFor(partType.slug)
   const label = `${device.brand.name} ${device.name}`
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
+      <Suspense>
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
         <Link href="/catalog" className="hover:text-foreground">Catalogue</Link>
         <span>/</span>
@@ -155,6 +160,18 @@ export default async function ProductPage({
               </div>
             )}
           </div>
+
+          {photos.length > 0 && (
+            <div className="card mt-5 p-5 sm:p-6">
+              <h2 className="text-sm font-semibold">What this part looks like</h2>
+              <p className="mt-1 text-xs text-muted">
+                Example photos. The part in your {device.name} may look different.
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {photos.slice(0, 2).map((p) => <PartPhotoCard key={p.src} photo={p} />)}
+              </div>
+            </div>
+          )}
 
           {/* ------------------------------------------- price by grade */}
           <div className="card mt-5 p-5 sm:p-6">
@@ -324,6 +341,7 @@ export default async function ProductPage({
           )}
         </aside>
       </div>
+      </Suspense>
     </div>
   )
 }

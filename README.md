@@ -47,6 +47,35 @@ npx prisma db seed          # re-seed only
 npx prisma studio           # browse the data in a GUI
 ```
 
+## Photos
+
+Device photos are in `public/devices`, part photos in `public/parts`. They come from
+Wikimedia Commons; authors, licences and sources are in `src/lib/device-photos.json` and
+`src/lib/part-photos.json`. **Most licences require the credit shown beside the photo, so
+do not remove it.** A model without a matching photo keeps its drawn picture.
+
+Re-seeding clears the device photos. Put them back with:
+
+```bash
+npx tsx scripts/apply-device-photos.ts
+```
+
+## Specifications
+
+`src/lib/device-specs.json` holds processor, RAM, storage and other specs. Each entry names its
+source and links to it. They are read from the file, so nothing needs re-applying after a seed.
+
+## Device prices
+
+`src/lib/device-prices.json` holds each price with its kind (Flipkart listing, online price,
+last price when new, or estimate) and date. Prices were collected from published datasets in
+December 2026 and **do not update themselves**. After re-seeding, put them back with:
+
+```bash
+npx tsx prisma/device-prices.ts        # rough estimates for every model
+npx tsx scripts/apply-device-prices.ts # collected prices on top
+```
+
 ## Screens
 
 | Route | Who it is for |

@@ -47,6 +47,7 @@ export default function CatalogFilters({
 }: { query: CatalogQuery; facets: Facets; total: number }) {
   const router = useRouter()
   const [pending, start] = useTransition()
+  const [openOnMobile, setOpenOnMobile] = useState(false)
   const [brandSearch, setBrandSearch] = useState('')
   const [minPrice, setMinPrice] = useState(query.min ? String(query.min) : '')
   const [maxPrice, setMaxPrice] = useState(query.max ? String(query.max) : '')
@@ -79,7 +80,7 @@ export default function CatalogFilters({
 
   return (
     <aside
-      className={`card h-fit p-4 transition-opacity lg:sticky lg:top-20 ${
+      className={`card h-fit min-w-0 p-4 transition-opacity lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto ${
         pending ? 'opacity-60' : ''
       }`}
     >
@@ -107,6 +108,14 @@ export default function CatalogFilters({
       <p className="mt-1 text-[11px] text-muted">
         {total.toLocaleString('en-IN')} models match
       </p>
+      <button
+        onClick={() => setOpenOnMobile((o) => !o)}
+        aria-expanded={openOnMobile}
+        className="btn-ghost mt-3 w-full px-3 py-2 text-sm lg:hidden"
+      >
+        {openOnMobile ? 'Hide filters' : 'Show filters'}
+      </button>
+      <div className={openOnMobile ? '' : 'hidden lg:block'}>
 
       <Section title="Device type">
         <div className="flex gap-1.5">
@@ -282,6 +291,7 @@ export default function CatalogFilters({
           model&rsquo;s market tier.
         </p>
       </Section>
+      </div>
     </aside>
   )
 }

@@ -1,73 +1,12 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
-import { prisma } from '@/lib/prisma'
-import DeviceImage from '@/components/DeviceImage'
+import DeviceCard from '@/components/DeviceCard'
 import CatalogFilters from '@/components/CatalogFilters'
-import CatalogHero from '@/components/CatalogHero'
-import { money, moneyRange } from '@/lib/format'
 import {
-  SORTS, buildHref, catalogFacets, parseQuery, searchCatalog, type CatalogDevice,
+  SORTS, buildHref, catalogFacets, parseQuery, searchCatalog,
 } from '@/lib/catalog'
 
 export const dynamic = 'force-dynamic'
-
-function DeviceCard({ item }: { item: CatalogDevice }) {
-  return (
-    <Link
-      href={`/catalog/${item.slug}`}
-      className="card group flex flex-col overflow-hidden transition hover:border-pink"
-    >
-      <div className="aspect-[4/3] w-full bg-surface-2">
-        <DeviceImage
-          brand={item.brandName}
-          model={item.name}
-          category={item.category}
-          imageUrl={item.imageUrl}
-          className="h-full w-full"
-        />
-      </div>
-
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
-          {item.brandName}
-        </p>
-        <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug group-hover:text-pinksoft">
-          {item.name}
-        </h3>
-        {item.modelNumber && (
-          <p className="mt-0.5 truncate font-mono text-[10px] text-muted">{item.modelNumber}</p>
-        )}
-
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="chip chip-cyan">
-            {item.category === 'LAPTOP' ? 'Laptop' : 'Phone'}
-          </span>
-          {item.releaseYear && (
-            <span className="rounded-lg border border-line px-1.5 py-0.5 text-[10px] text-muted">
-              {item.releaseYear}
-            </span>
-          )}
-          <span className={item.priceVerified ? 'chip chip-cyan' : 'chip chip-yellow'}>
-            {item.priceVerified ? 'Verified' : 'Estimate'}
-          </span>
-        </div>
-
-        <div className="mt-auto border-t border-line pt-2.5">
-          <p className="text-[11px] text-muted">Device price</p>
-          {item.priceMin != null && item.priceMax != null ? (
-            <p className="text-base font-semibold tracking-tight">
-              {moneyRange(item.priceMin, item.priceMax)}
-            </p>
-          ) : (
-            <p className="text-sm text-muted">Not priced yet</p>
-          )}
-          <p className="mt-0.5 text-[10px] text-muted">
-            {item.repairCount} repair{item.repairCount === 1 ? '' : 's'} available
-          </p>
-        </div>
-      </div>
-    </Link>
-  )
-}
 
 export default async function CatalogPage({
   searchParams,
@@ -77,29 +16,30 @@ export default async function CatalogPage({
   const sp = await searchParams
   const query = parseQuery(sp)
 
-  const [{ items, total, pages }, facets, deviceCount, brandCount] = await Promise.all([
+  const [{ items, total, pages }, facets] = await Promise.all([
     searchCatalog(query),
     catalogFacets(),
-    prisma.device.count(),
-    prisma.brand.count(),
   ])
+
+  const kind = query.category === 'PHONE' ? 'Phones' : query.category === 'LAPTOP' ? 'Laptops' : 'All products'
+  const heading = query.q
+    ? `Results for “${query.q}”`
+    : query.brands.length === 1 ? `${query.brands[0]} ${kind === 'All products' ? 'products' : kind.toLowerCase()}` : kind
 
   const first = (query.page - 1) * 24 + 1
   const last = Math.min(query.page * 24, total)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      <CatalogHero
-        query={query}
-        totalResults={total}
-        deviceCount={deviceCount}
-        brandCount={brandCount}
-      />
+      <h1 className="text-xl font-bold tracking-tight">{heading}</h1>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[250px_1fr]">
+      <div className="mt-4 grid gap-5 lg:grid-cols-[250px_1fr]">
         <CatalogFilters query={query} facets={facets} total={total} />
 
-        <section>
+        {/* The grid streams in after the shell. Without its own boundary React can
+            lose its place while hydrating it and rebuild the whole page. */}
+        <Suspense>
+        <section className="min-w-0">
           <div className="card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <p className="text-xs text-muted">
               {total === 0
@@ -141,7 +81,7 @@ export default async function CatalogPage({
               </Link>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {items.map((it) => (
                 <DeviceCard key={it.slug} item={it} />
               ))}
@@ -149,7 +89,7 @@ export default async function CatalogPage({
           )}
 
           {pages > 1 && (
-            <nav className="mt-5 flex items-center justify-center gap-1.5">
+            <nav className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
               <Link
                 href={buildHref(query, { page: Math.max(1, query.page - 1) })}
                 scroll={false}
@@ -194,13 +134,12 @@ export default async function CatalogPage({
           )}
 
           <p className="mt-5 text-center text-[11px] leading-relaxed text-muted">
-            Device prices are indicative street-price ranges derived from the model&rsquo;s market
-            tier and its age — they are labelled <span className="chip chip-yellow mx-0.5">Estimate</span>
-            until checked against a published source. Model tiles are drawn from the catalogue
-            record, not stock photography; a real photo appears once a licensed image source is
-            connected.
+            Each device price says where it came from: a Flipkart listing, an online price, the last
+            price when new, or our own estimate. Prices change, so check before you buy. A drawn picture means we do not have a real
+            photo of that model yet.
           </p>
         </section>
+        </Suspense>
       </div>
     </div>
   )

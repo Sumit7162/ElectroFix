@@ -54,9 +54,15 @@ function orderFor(q: CatalogQuery): Prisma.DeviceOrderByWithRelationInput[] {
     case 'name':
       return [{ name: 'asc' }]
     case 'newest':
-      return [{ releaseYear: 'desc' }, { name: 'asc' }]
+      return [{ releaseYear: { sort: 'desc', nulls: 'last' } }, { name: 'asc' }]
     default:
-      return [{ brand: { name: 'asc' } }, { releaseYear: 'desc' }, { name: 'asc' }]
+      // models with a real photo lead, like any shop front
+      return [
+        { imageUrl: { sort: 'asc', nulls: 'last' } },
+        { brand: { name: 'asc' } },
+        { releaseYear: { sort: 'desc', nulls: 'last' } },
+        { name: 'asc' },
+      ]
   }
 }
 

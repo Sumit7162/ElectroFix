@@ -1,9 +1,16 @@
+import { Suspense } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import DeviceImage from '@/components/DeviceImage'
 import PartIcon from '@/components/PartIcon'
 import { deviceWithRepairs } from '@/lib/catalog'
 import { money, moneyRange } from '@/lib/format'
+import { devicePhoto } from '@/lib/device-photos'
+import { priceInfo } from '@/lib/device-prices'
+import { buyLinks } from '@/lib/buy-links'
+import { deviceSpecs, specRows } from '@/lib/device-specs'
+import { photosFor } from '@/lib/part-photos'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,13 +39,17 @@ export default async function DevicePage({
   if (!data) notFound()
 
   const { device, repairs } = data
-  const label = `${device.brand.name} ${device.name}`
+  const price = priceInfo(device.slug, device.priceVerified)
+  const specs = deviceSpecs(device.slug)
+  const rows = specs ? specRows(specs, device.category) : []
+  const photo = device.imageUrl ? devicePhoto(device.slug) : null
   const cheapest = repairs.length
     ? Math.min(...repairs.flatMap((r) => r.grades.map((g) => g.minPrice + r.labourMin)))
     : null
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
+      <Suspense>
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
         <Link href="/catalog" className="hover:text-foreground">Catalogue</Link>
         <span>/</span>
@@ -56,15 +67,35 @@ export default async function DevicePage({
         <div>
           {/* ------------------------------------------- product header */}
           <div className="card overflow-hidden">
-            <div className="grid gap-0 sm:grid-cols-[260px_1fr]">
-              <div className="aspect-[4/3] bg-surface-2 sm:aspect-auto">
+            <div className="grid gap-0 sm:grid-cols-[340px_1fr]">
+              <div className={`flex flex-col ${device.imageUrl ? 'bg-white p-5' : 'bg-surface-2'}`}>
                 <DeviceImage
                   brand={device.brand.name}
                   model={device.name}
                   category={device.category}
                   imageUrl={device.imageUrl}
-                  className="h-full w-full"
+                  className="aspect-square w-full"
                 />
+                {photo?.similar && (
+                  <p className="mt-3 rounded bg-surface-2 px-2 py-1.5 text-center text-xs font-medium">
+                    Similar model shown: {photo.similar}. Yours may look different.
+                  </p>
+                )}
+                {photo && (
+                  <p className="mt-3 text-center text-[10px] text-muted">
+                    Photo:{' '}
+                    <a href={photo.source} target="_blank" rel="noreferrer" className="underline">
+                      {photo.author}
+                    </a>
+                    {', '}
+                    {photo.licenseUrl ? (
+                      <a href={photo.licenseUrl} target="_blank" rel="noreferrer" className="underline">
+                        {photo.license}
+                      </a>
+                    ) : photo.license}
+                    {', resized'}
+                  </p>
+                )}
               </div>
               <div className="p-5">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
@@ -88,9 +119,11 @@ export default async function DevicePage({
                 <div className="mt-4 rounded-xl bg-surface-2 p-3.5">
                   <div className="flex items-center gap-2">
                     <p className="text-[11px] text-muted">Device price</p>
-                    <span className={device.priceVerified ? 'chip chip-cyan' : 'chip chip-yellow'}>
-                      {device.priceVerified ? 'Verified' : 'Estimate'}
-                    </span>
+                    {device.priceMin != null && (
+                      <span className={device.priceVerified ? 'chip chip-cyan' : 'chip chip-yellow'}>
+                        {price.label}
+                      </span>
+                    )}
                   </div>
                   {device.priceMin != null && device.priceMax != null ? (
                     <p className="text-2xl font-semibold tracking-tight">
@@ -99,15 +132,73 @@ export default async function DevicePage({
                   ) : (
                     <p className="text-sm text-muted">Not priced yet</p>
                   )}
+                  {device.priceMin != null && price.note && (
+                    <p className="mt-1 text-[11px] text-muted">
+                      {price.note}
+                      {price.sourceUrl && (
+                        <>
+                          {' '}
+                          <a href={price.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source</a>
+                        </>
+                      )}
+                    </p>
+                  )}
                   {cheapest !== null && (
                     <p className="mt-1 text-[11px] text-muted">
                       Repairs on this model start at {money(cheapest)} — {repairs.length} priced
                     </p>
                   )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {buyLinks(device.brand.name, device.name).map((l) => (
+                      <a
+                        key={l.shop}
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn rounded-lg px-4 py-2 text-xs"
+                      >
+                        Buy on {l.shop}
+                      </a>
+                    ))}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    Opens a search on the shop&rsquo;s site. Older models may be sold out.
+                  </p>
                 </div>
               </div>
             </div>
           </div>
+
+          {/* ------------------------------------------- specifications */}
+          {specs && rows.length > 0 && (
+            <section className="card mt-5 p-5">
+              <h2 className="text-base font-semibold">What&rsquo;s inside</h2>
+              {rows.some((r) => r.values.length > 1) && (
+                <p className="mt-1 text-xs text-muted">
+                  This model was sold in more than one version, so check which one you have.
+                </p>
+              )}
+              <dl className="mt-3">
+                {rows.map((r) => (
+                  <div
+                    key={r.key}
+                    className="grid gap-1 border-b border-line py-2.5 text-sm last:border-b-0 sm:grid-cols-[160px_1fr]"
+                  >
+                    <dt className="text-muted">{r.label}</dt>
+                    <dd className="min-w-0 break-words font-medium">
+                      {r.values.map((v) => <span key={v} className="block">{v}</span>)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-[11px] text-muted">
+                Source:{' '}
+                <a href={specs.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+                  {specs.source}
+                </a>
+              </p>
+            </section>
+          )}
 
           {/* ------------------------------------------- repairs */}
           <div className="mt-5">
@@ -126,6 +217,7 @@ export default async function DevicePage({
                 {repairs.map((r) => {
                   const oem = r.grades.find((g) => g.grade === 'OEM') ?? r.grades[0]
                   const lo = Math.min(...r.grades.map((g) => g.minPrice)) + r.labourMin
+                  const partPhoto = photosFor(r.slug)[0]
                   const hi = Math.max(...r.grades.map((g) => g.maxPrice)) + r.labourMax
                   return (
                     <Link
@@ -134,8 +226,19 @@ export default async function DevicePage({
                       className="card group p-4 transition hover:border-pink"
                     >
                       <div className="flex items-start gap-3">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-surface-2 text-pinksoft">
-                          <PartIcon kind={r.illustration} className="h-6 w-6" />
+                        <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white text-pinksoft">
+                          {partPhoto ? (
+                            <Image
+                              src={partPhoto.src}
+                              alt=""
+                              width={partPhoto.width}
+                              height={partPhoto.height}
+                              sizes="80px"
+                              className="h-20 w-20 object-contain p-1"
+                            />
+                          ) : (
+                            <PartIcon kind={r.illustration} className="h-9 w-9" />
+                          )}
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold group-hover:text-pinksoft">
@@ -176,7 +279,7 @@ export default async function DevicePage({
         {/* ---------------------------------------------------- side */}
         <aside className="space-y-4 lg:sticky lg:top-20 lg:h-fit">
           <div className="card p-5">
-            <h2 className="text-sm font-semibold">Specifications</h2>
+            <h2 className="text-sm font-semibold">At a glance</h2>
             <div className="mt-2">
               <Spec label="Brand" value={device.brand.name} />
               <Spec label="Model" value={device.name} />
@@ -215,14 +318,13 @@ export default async function DevicePage({
 
           <div className="card p-5">
             <p className="text-[11px] leading-relaxed text-muted">
-              The device price is an indicative street-price range derived from this model&rsquo;s
-              market tier and its age, not a quotation — it is labelled an estimate until checked
-              against a published source. The tile is drawn from the catalogue record; a real
-              photograph appears as soon as a licensed image source is connected.
+              Device prices were collected from published listings, or estimated from similar
+              models where none was found. They are a guide, not an offer to buy or sell.
             </p>
           </div>
         </aside>
       </div>
+      </Suspense>
     </div>
   )
 }

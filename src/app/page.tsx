@@ -1,10 +1,41 @@
+import { Suspense } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import DeviceCard from '@/components/DeviceCard'
 import RepairWizard from '@/components/RepairWizard'
+import { photosFor } from '@/lib/part-photos'
 
 export const dynamic = 'force-dynamic'
 
+/** Models with a photo of the exact model for one product row, newest first where the year is known. */
+function newest(where: { category?: 'PHONE' | 'LAPTOP'; brand?: { name: string } }) {
+  return prisma.device.findMany({
+    where: { ...where, imageUrl: { not: null }, NOT: { imageUrl: { startsWith: '/devices/similar/' } } },
+    include: { brand: true },
+    orderBy: [{ releaseYear: { sort: 'desc', nulls: 'last' } }, { name: 'desc' }],
+    take: 6,
+  })
+}
+
 export default async function Home() {
+  const [phones, apple, samsung, laptops, brands] = await Promise.all([
+    newest({ category: 'PHONE' }),
+    newest({ category: 'PHONE', brand: { name: 'Apple' } }),
+    newest({ category: 'PHONE', brand: { name: 'Samsung' } }),
+    newest({ category: 'LAPTOP' }),
+    prisma.brand.findMany({
+      orderBy: [{ devices: { _count: 'desc' } }, { name: 'asc' }],
+      take: 16,
+    }),
+  ])
+  const rows = [
+    { title: 'Phones', href: '/catalog?cat=PHONE', items: phones },
+    { title: 'Apple iPhones', href: '/catalog?cat=PHONE&brand=Apple', items: apple },
+    { title: 'Samsung phones', href: '/catalog?cat=PHONE&brand=Samsung', items: samsung },
+    { title: 'Laptops', href: '/catalog?cat=LAPTOP', items: laptops },
+  ].filter((r) => r.items.length >= 3)
+
   const [deviceCount, brandCount, parts, pincodes] = await Promise.all([
     prisma.device.count(),
     prisma.brand.count(),
@@ -13,37 +44,86 @@ export default async function Home() {
   ])
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-      <section className="mx-auto max-w-3xl text-center">
-        <span className="chip chip-pink inline-block px-3 py-1 text-[11px]">
-          Phones &amp; laptops · all India
-        </span>
-        <h1 className="mt-4 text-[34px] font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
-          One problem.
-          <br className="sm:hidden" /> Three ways to fix it.
-          <span className="grad mt-1 block">We tell you which to pick.</span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
-          Answer six quick questions. We compare buying the part yourself, a nearby repair shop,
-          and the brand service centre — then recommend the right one for your device, its age and
-          your warranty.
-        </p>
+    <div className="mx-auto max-w-7xl px-4 py-6">
+      <Suspense>
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-pink px-6 py-7 text-white sm:px-10">
+        <div className="max-w-xl">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Broken phone or laptop? Compare the cost before you fix it.
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed">
+            Find your model and see the price of the part, a nearby shop and the service centre.
+          </p>
+        </div>
+        <Link href="#find-repair" className="rounded-xl bg-white px-5 py-3 text-sm font-bold text-pinksoft">
+          Find my repair
+        </Link>
       </section>
 
-      <div className="mx-auto mt-7 grid max-w-3xl grid-cols-3 gap-3 text-center">
-        {[
-          { n: deviceCount.toLocaleString('en-IN'), l: 'models' },
-          { n: brandCount, l: 'brands' },
-          { n: '3', l: 'routes compared' },
-        ].map((s) => (
-          <div key={s.l} className="card px-3 py-3.5">
-            <p className="text-xl font-extrabold leading-none text-pink sm:text-2xl">{s.n}</p>
-            <p className="mt-1 text-[11px] text-muted">{s.l}</p>
+      {rows.map((r) => (
+        <section key={r.title} className="mt-8">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-bold tracking-tight">{r.title}</h2>
+            <Link href={r.href} className="text-sm font-medium text-pink hover:underline">See all</Link>
           </div>
-        ))}
-      </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {r.items.map((d) => (
+              <DeviceCard key={d.slug} item={{ ...d, brandName: d.brand.name }} />
+            ))}
+          </div>
+        </section>
+      ))}
 
-      <div className="mx-auto mt-6 max-w-3xl">
+      <section id="parts" className="mt-10 scroll-mt-32">
+        <h2 className="text-lg font-bold tracking-tight">Spare parts</h2>
+        <p className="mt-1 text-sm text-muted">Pick a part, then choose your model to see its price.</p>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {parts.map((p) => {
+            const photo = photosFor(p.slug)[0]
+            if (!photo) return null
+            return (
+              <Link
+                key={p.slug}
+                href={`/catalog?cat=${p.category}&part=${p.slug}`}
+                className="group overflow-hidden rounded-xl border border-line bg-surface transition hover:shadow-lg"
+              >
+                <div className="bg-white p-3">
+                  <Image
+                    src={photo.src}
+                    alt=""
+                    width={photo.width}
+                    height={photo.height}
+                    sizes="(min-width: 1024px) 200px, 50vw"
+                    className="aspect-square w-full object-contain"
+                  />
+                </div>
+                <div className="border-t border-line p-3">
+                  <p className="text-sm font-medium leading-snug group-hover:text-pinksoft">{p.name}</p>
+                  <p className="text-[11px] text-muted">{p.category === 'LAPTOP' ? 'Laptop' : 'Phone'}</p>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-bold tracking-tight">Shop by brand</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          {brands.map((b) => (
+            <Link
+              key={b.slug}
+              href={`/catalog?brand=${encodeURIComponent(b.name)}`}
+              className="rounded-xl border border-line bg-surface px-3 py-4 text-center text-sm font-semibold transition hover:border-pink hover:text-pinksoft"
+            >
+              {b.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div id="find-repair" className="mx-auto mt-12 max-w-3xl scroll-mt-32">
+        <h2 className="mb-4 text-center text-xl font-bold tracking-tight">Find my repair</h2>
         <RepairWizard
           deviceCount={deviceCount}
           brandCount={brandCount}
@@ -96,6 +176,7 @@ export default async function Home() {
           judged fairly.
         </p>
       </section>
+      </Suspense>
     </div>
   )
 }
